@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wang (.wg): pure-Wang self-hosted language for small native binaries</title>
-  <meta name="description" content="Wang (.wg) v0.1.48 is a 100% pure-Wang self-hosted language from Karawang for CLI tools and single-binary utilities. Zero-cc Mach-O, ELF64, PE32+ (x86_64 and Windows 11 ARM64), WASM, and C99.">
+  <meta name="description" content="Wang (.wg) v0.1.63 is a 100% pure-Wang self-hosted language from Karawang for CLI tools and single-binary utilities. Zero-cc Mach-O, ELF64, PE32+ (x86_64 and Windows 11 ARM64), WASM, and C99 — all 5 native/C backends at 35/35 examples.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090E0C">
   <link rel="icon" href="assets/wang-icon.svg" type="image/svg+xml">
@@ -57,8 +57,8 @@
             <button class="copy-btn" type="button" data-copy="#hero-curl-cmd" data-copy-default="Copy" data-copy-name="curl install command">Copy</button>
           </div>
           <aside class="status-note" aria-label="Pre-1.0 status">
-            <p class="status-label">Status &middot; v0.1.48</p>
-            <p>Pre-1.0 slow SemVer. Zero-<code>cc</code> backends are verified in CI on Linux x86_64 (<code>36/36</code>), Windows x86_64 (<code>35/35</code>), and real Windows 11 ARM64 (<code>16/16</code>), plus macOS ARM64 Mach-O (<code>35/35</code>), WASM (<code>9/35</code>), and C99 (<code>35/35</code>). No borrow checker yet.</p>
+            <p class="status-label">Status &middot; v0.1.63</p>
+            <p>Pre-1.0 slow SemVer. All <strong>5 native/C backends</strong> now compile <code>35/35</code> runnable examples: macOS ARM64 Mach-O (<code>35/35</code>), C99 (<code>35/35</code>), Linux x86_64 ELF64 (<code>35/35</code>, <code>39/39</code> CI), Windows x86_64 PE32+ (<code>35/35</code>, <code>40/40</code> CI), and real Windows 11 ARM64 PE32+ (<code>35/35</code>, <code>21/21</code> CI), plus WASM (<code>9/35</code>). No borrow checker yet.</p>
           </aside>
         </div>
 
@@ -68,7 +68,7 @@
             <img class="plate-icon" src="assets/wang-icon.svg" width="256" height="256" alt="">
             <div>
               <p class="plate-name">Wang <span class="plate-ext">.wg</span></p>
-              <p class="plate-origin">v0.1.48 &middot; KarawangDev</p>
+              <p class="plate-origin">v0.1.63 &middot; KarawangDev</p>
             </div>
           </div>
           <div class="plate-metrics">
@@ -206,8 +206,8 @@
                 <p class="mode-desc">Direct Linux syscalls for <code>fs_exists</code>, <code>fs_read</code>, <code>fs_write</code>, <code>fs_size</code>, <code>fs_append</code>, <code>fs_remove</code>, streaming <code>fs_count_lines</code>, and <code>time_ms</code>, plus SSE2 <code>f64</code>, <code>vec_*</code>, CLI args, and portable string shims.</p>
               </div>
               <dl class="spec-list">
-                <div><dt>CI suite</dt><dd>36/36 PASS (ubuntu-latest)</dd></div>
-                <div><dt>Examples</dt><dd>13/35 (<code>wcount</code>, <code>wcp</code>, <code>wtail</code>)</dd></div>
+                <div><dt>CI suite</dt><dd>39/39 PASS (ubuntu-latest)</dd></div>
+                <div><dt>Examples</dt><dd>35/35 runnable (100%)</dd></div>
                 <div><dt>External tools</dt><dd>none</dd></div>
               </dl>
             </section>
@@ -222,8 +222,8 @@
                 <p class="mode-desc">Emits standalone <code>.exe</code> binaries with a 12-import <code>kernel32.dll</code> table (<code>HeapAlloc</code>, <code>GetCommandLineA</code>, <code>CreateFileA</code>, <code>ReadFile</code>, <code>WriteFile</code>, <code>GetFileAttributesA</code>), SSE2 <code>f64</code>, <code>vec_*</code>, and native <code>wcount.exe</code>.</p>
               </div>
               <dl class="spec-list">
-                <div><dt>CI suite</dt><dd>35/35 PASS (windows-latest)</dd></div>
-                <div><dt>Examples</dt><dd>9/35 (incl. <code>wcount.exe</code>)</dd></div>
+                <div><dt>CI suite</dt><dd>40/40 PASS (windows-latest)</dd></div>
+                <div><dt>Examples</dt><dd>35/35 runnable (100%)</dd></div>
                 <div><dt>External tools</dt><dd>none</dd></div>
               </dl>
             </section>
@@ -238,7 +238,7 @@
                 <p class="mode-desc">Emits <code>0xAA64</code> PE32+ images with <code>DYNAMIC_BASE</code> (<code>0x8140</code>), OS/Subsystem <code>6.2</code>, <code>.reloc</code> section, 6-import <code>.idata</code>, dynamic vectors, <code>INT64_MIN</code>-safe <code>i64_to_str</code>, clamped <code>strslice</code>, and quote-aware CLI args. Preserves <code>x18</code> TEB.</p>
               </div>
               <dl class="spec-list">
-                <div><dt>CI suite</dt><dd>16/16 PASS (windows-11-arm)</dd></div>
+                <div><dt>CI suite</dt><dd>21/21 PASS (windows-11-arm)</dd></div>
                 <div><dt>OS tested</dt><dd>Windows NT 10.0.26200.0</dd></div>
                 <div><dt>External tools</dt><dd>none</dd></div>
               </dl>
@@ -298,7 +298,7 @@
 
         <div class="matrix-scroll" role="region" aria-label="Target coverage matrix" tabindex="0">
           <table class="matrix-table">
-            <caption>Verified Wave 4 target coverage at v0.1.48 (35 runnable examples; math_mod.wg is a library module).</caption>
+            <caption>Verified Wave 7 target coverage at v0.1.63 (35 runnable examples; math_mod.wg is a library module).</caption>
             <thead>
               <tr>
                 <th scope="col">Target</th>
@@ -308,12 +308,12 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">35/35</td><td>74/74 IR parity, 26/26 stdlib, 688 KB fixed point</td></tr>
+              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">35/35</td><td>74/74 IR parity, 26/26 stdlib, 753 KB fixed point</td></tr>
               <tr><td><code>c</code></td><td>ISO C99 (<code>cc -O2</code>)</td><td class="num">35/35</td><td>100% example link parity</td></tr>
-              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">13/35</td><td>36/36 PASS (<code>ubuntu-latest</code>, run <code>52686096274</code>)</td></tr>
-              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">9/35</td><td>35/35 PASS (<code>windows-latest</code>, incl. <code>wcount.exe</code>)</td></tr>
+              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">35/35</td><td>39/39 PASS (<code>ubuntu-latest</code>, run <code>52703984479</code>)</td></tr>
+              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">35/35</td><td>40/40 PASS (<code>windows-latest</code>, 21-import Win32)</td></tr>
+              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">35/35</td><td>21/21 PASS (<code>windows-11-arm</code> <code>10.0.26200.0</code>, 21-import Win32)</td></tr>
               <tr><td><code>wasm</code></td><td>Raw <code>.wasm</code></td><td class="num">9/35</td><td>Node.js execution in <code>tests/ir_test.sh</code></td></tr>
-              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">3/35</td><td>16/16 PASS (<code>windows-11-arm</code> <code>10.0.26200.0</code>)</td></tr>
             </tbody>
           </table>
         </div>
@@ -426,7 +426,7 @@
           <h3 id="method-title">CLI &amp; self-compile timings</h3>
           <div class="method-body">
             <p><strong>wcount (51.0 MB, 1M lines, v0.1.32):</strong> <code>wang_ir</code> zero-cc finished in <code>14.99 ms</code> (16.7 KB binary) and <code>wangc</code> in <code>16.27 ms</code> (50.4 KB), compared to system <code>wc -l</code> at <code>56.56 ms</code>. <strong>wgrep (46.5 MB, 280 hits):</strong> <code>5.09 ms</code> (~9.1 GB/s) vs <code>rg</code> at <code>12.07 ms</code>.</p>
-            <p class="method-meta"><strong>wang_ir self-compile (v0.1.41 interleaved A/B vs v0.1.40):</strong> <code>ns1 --no-opt</code> dropped from <code>486.61 ms</code> to <code>278.44 ms</code> (-42.8%), <code>s0 --opt</code> from <code>296.09 ms</code> to <code>267.38 ms</code> (-9.7%), and <code>ns1 --opt</code> from <code>942.40 ms</code> to <code>877.09 ms</code> (-6.9%).</p>
+            <p class="method-meta"><strong>Fresh v0.1.60/v0.1.62 measurements (Apple Silicon):</strong> <code>wang_ir.wg</code> (20,862 lines / 1.03 MB) self-compiles in <code>232.66 ms</code> (<code>--opt</code>) / <code>131.45 ms</code> (<code>--no-opt</code>). Cross-compiling <code>wgrep.wg</code> takes <code>8.96 ms</code> to Linux ELF64 (<code>7.3 KB</code>) and <code>4.62 ms</code> to Windows PE32+ (<code>9.7 KB</code>). Runtime <code>wcount</code> scans 50 MB (1.07M lines) in <code>15.34 ms</code> vs macOS <code>wc -l</code> <code>57.34 ms</code> (3.74x faster). On raw 50M XOR loops, Wang scalar 4-way unroll runs in <code>46.53 ms</code> vs Clang <code>-O2</code> NEON SIMD <code>19.68 ms</code> (2.36x; NEON loop auto-vectorization is planned for Wave 8).</p>
           </div>
         </aside>
 
@@ -1082,7 +1082,7 @@ make install</code></pre>
           <section class="install-panel" id="panel-install-agent" role="tabpanel" aria-labelledby="tab-install-agent" data-panel="agent" tabindex="0">
             <h3 class="install-panel-title">Agent prompt</h3>
             <div class="install-console-box">
-              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.48:
+              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.63:
 curl -fsSL <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/install.sh</span> | sh
 Read <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/llms.txt</span> first.
 Verify with: wangc --version &amp;&amp; wangc check --json</code></pre>
