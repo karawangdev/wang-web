@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wang (.wg): pure-Wang self-hosted language for small native binaries</title>
-  <meta name="description" content="Wang (.wg) v0.1.67 is a 100% pure-Wang self-hosted language from Karawang for CLI tools and single-binary utilities. Zero-cc Mach-O, ELF64, PE32+ (x86_64 and Windows 11 ARM64), WASM/WASI (21/35), and C99, with ARM64 NEON+USRA SIMD matching clang -O2.">
+  <meta name="description" content="Wang (.wg) v0.1.82 is a 100% pure-Wang self-hosted language from Karawang for CLI tools and single-binary utilities. Zero-cc Mach-O, ELF64 (x86_64 and ARM64), PE32+ (x86_64 and Windows 11 ARM64), WASM/WASI (22/37), C99, pure-Wang JSON/regex/HTTP stdlib, SHA-256 wang_pkg, stdio JSON-RPC LSP, and scoped arena memory.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090E0C">
   <link rel="icon" href="assets/wang-icon.svg" type="image/svg+xml">
@@ -57,7 +57,7 @@
             <button class="copy-btn" type="button" data-copy="#hero-curl-cmd" data-copy-default="Copy" data-copy-name="curl install command">Copy</button>
           </div>
           <aside class="status-note" aria-label="Pre-1.0 status">
-            <p class="status-label">Status &middot; v0.1.67</p>
+            <p class="status-label">Status &middot; v0.1.82</p>
             <p>Pre-1.0 slow SemVer. All <strong>5 native/C backends</strong> compile <code>35/35</code> runnable examples (macOS ARM64, C99, Linux x86_64, Windows x86_64, Windows 11 ARM64). Wave 8 added ARM64 NEON+<code>USRA.2D</code> SIMD (matching <code>clang -O2</code>), <strong><code>wasm</code> <code>21/35</code></strong>, and real <strong><code>wasi_snapshot_preview1</code> (<code>--target=wasi</code>, <code>21/35</code>)</strong>. No borrow checker yet.</p>
           </aside>
         </div>
@@ -68,7 +68,7 @@
             <img class="plate-icon" src="assets/wang-icon.svg" width="256" height="256" alt="">
             <div>
               <p class="plate-name">Wang <span class="plate-ext">.wg</span></p>
-              <p class="plate-origin">v0.1.67 &middot; KarawangDev</p>
+              <p class="plate-origin">v0.1.82 &middot; KarawangDev</p>
             </div>
           </div>
           <div class="plate-metrics">
@@ -298,7 +298,7 @@
 
         <div class="matrix-scroll" role="region" aria-label="Target coverage matrix" tabindex="0">
           <table class="matrix-table">
-            <caption>Verified Wave 8 target coverage at v0.1.67 (35 runnable examples; math_mod.wg is a library module).</caption>
+            <caption>Verified Waves 9-13 target coverage at v0.1.82 (37 runnable examples; math_mod.wg is a library module).</caption>
             <thead>
               <tr>
                 <th scope="col">Target</th>
@@ -308,13 +308,14 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">35/35</td><td>77/77 IR parity, 786 KB fixed point, NEON+<code>USRA.2D</code></td></tr>
-              <tr><td><code>c</code></td><td>ISO C99 (<code>cc -O2</code>)</td><td class="num">35/35</td><td>100% example link parity</td></tr>
-              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">35/35</td><td>39/39 PASS (<code>ubuntu-latest</code>, run <code>52703984479</code>)</td></tr>
-              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">35/35</td><td>40/40 PASS (<code>windows-latest</code>, 21-import Win32)</td></tr>
-              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">35/35</td><td>21/21 PASS (<code>windows-11-arm</code> <code>10.0.26200.0</code>, 21-import Win32)</td></tr>
-              <tr><td><code>wasm</code></td><td>Raw <code>.wasm</code> (3/6/12 imports)</td><td class="num">21/35</td><td>100% non-<code>proc_run</code>; Node.js verified in <code>tests/ir_test.sh</code></td></tr>
-              <tr><td><code>wasi</code></td><td>Raw <code>.wasm</code> (<code>wasi_snapshot_preview1</code>)</td><td class="num">21/35</td><td>100% non-<code>proc_run</code>; live <code>node:wasi</code> verified (zero host shims)</td></tr>
+              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">37/37</td><td>82/82 IR parity, 835 KB fixed point, NEON+<code>USRA.2D</code>, <code>wapi_client</code> live loopback</td></tr>
+              <tr><td><code>c</code></td><td>ISO C99 (<code>cc -O2</code>)</td><td class="num">37/37</td><td>100% example link parity + <code>getaddrinfo</code> DNS</td></tr>
+              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">37/37</td><td>44/44 PASS (<code>ubuntu-latest</code>, run <code>52820752117</code>), SSE2 7.60x, live HTTP</td></tr>
+              <tr><td><code>linux-arm64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">37/37</td><td>9/9 + 35/35 PASS (<code>ubuntu-24.04-arm</code>, run <code>52820752117</code>), NEON+<code>USRA.2D</code> 5.15x, live HTTP</td></tr>
+              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">36/37</td><td>40/40 PASS (<code>windows-latest</code>, run <code>52820752117</code>; TCP unported)</td></tr>
+              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">36/37</td><td>21/21 PASS (<code>windows-11-arm</code>, run <code>52820752117</code>; TCP unported)</td></tr>
+              <tr><td><code>wasm</code></td><td>Raw <code>.wasm</code> (3/6/12 imports)</td><td class="num">22/37</td><td>100% non-<code>proc_run</code>/non-TCP incl. <code>std/json</code>, <code>std/regex</code>, <code>wjson_lint</code></td></tr>
+              <tr><td><code>wasi</code></td><td>Raw <code>.wasm</code> (<code>wasi_snapshot_preview1</code>)</td><td class="num">22/37</td><td>15 imports incl. CLI args; <code>wjson_lint</code> 33 KB live in <code>node:wasi</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -427,7 +428,7 @@
           <h3 id="method-title">CLI &amp; self-compile timings</h3>
           <div class="method-body">
             <p><strong>wcount (51.0 MB, 1M lines, v0.1.32):</strong> <code>wang_ir</code> zero-cc finished in <code>14.99 ms</code> (16.7 KB binary) and <code>wangc</code> in <code>16.27 ms</code> (50.4 KB), compared to system <code>wc -l</code> at <code>56.56 ms</code>. <strong>wgrep (46.5 MB, 280 hits):</strong> <code>5.09 ms</code> (~9.1 GB/s) vs <code>rg</code> at <code>12.07 ms</code>.</p>
-            <p class="method-meta"><strong>Fresh v0.1.64-v0.1.66 measurements (Apple Silicon):</strong> <code>wang_ir.wg</code> self-compiles in <code>232.66 ms</code> (<code>--opt</code>) / <code>131.45 ms</code> (<code>--no-opt</code>). Runtime <code>wcount</code> scans 50 MB (1.07M lines) in <code>15.34 ms</code> vs macOS <code>wc -l</code> <code>57.34 ms</code> (3.74x faster). On interleaved <code>acc ^= i + (i / 8)</code> loops (output <code>98368</code>), Wave 8 ARM64 NEON 4x <code>2d</code> + <code>USRA.2D</code> auto-vectorization runs 50M in <code>21.74 ms</code> vs scalar <code>82.11 ms</code> (3.78x) and Clang <code>-O2</code> <code>21.33 ms</code>; 200M runs in <code>70.64 ms</code> vs scalar <code>304.19 ms</code> (4.31x) and Clang <code>-O2</code> <code>70.86 ms</code>. Real WASI Preview 1 binaries are <code>5.7 KB</code> (<code>fib</code>) and <code>6.5 KB</code> (full FS + env + time + stdin).</p>
+            <p class="method-meta"><strong>Verified v0.1.64-v0.1.82 highlights:</strong> ARM64 NEON 4x <code>2d</code> + <code>USRA.2D</code> runs 200M XOR in <code>70.64 ms</code> vs Clang <code>-O2</code> <code>70.86 ms</code> on Apple Silicon, and <code>15.80 ms</code> vs scalar <code>81.38 ms</code> (5.15x) on <code>ubuntu-24.04-arm</code>. On <code>ubuntu-latest</code> (<code>linux-x86_64</code>), SSE2 shift-reduce runs 50M XOR in <code>14.36 ms</code> vs scalar <code>109.14 ms</code> (7.60x). Pure-Wang Thompson NFA regex runs 23 tests including two <code>a?^25 a^25</code> ReDoS cases in <code>2.68 ms</code> warm. Scoped <code>arena_mark</code>/<code>arena_reset</code> keeps 100k allocation iterations flat at <code>8 B</code> used. Dogfood builds: <code>wjson_lint.wg</code> (33 KB WASI) and <code>wapi_client.wg</code> (35 KB zero-libc ARM64).</p>
           </div>
         </aside>
 
@@ -1083,7 +1084,7 @@ make install</code></pre>
           <section class="install-panel" id="panel-install-agent" role="tabpanel" aria-labelledby="tab-install-agent" data-panel="agent" tabindex="0">
             <h3 class="install-panel-title">Agent prompt</h3>
             <div class="install-console-box">
-              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.67:
+              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.82:
 curl -fsSL <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/install.sh</span> | sh
 Read <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/llms.txt</span> first.
 Verify with: wangc --version &amp;&amp; wangc check --json</code></pre>
