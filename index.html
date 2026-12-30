@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wang (.wg): a compact, self-hosted systems language</title>
+  <meta name="description" content="Wang is a self-hosted systems language from Karawang for CLI tools and small native binaries, with loop-scoped arenas, an in-memory ARM64 JIT, a zero-cc ARM64 emitter, and a C99 release backend.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090E0C">
+  <link rel="icon" href="assets/wang-icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/KarawangSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/KarawangSans-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Wang, back to top">
+        <img src="assets/wang-lockup.svg" width="460" height="140" alt="">
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span data-nav-label>Menu</span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="#memory">Memory</a></li>
+          <li><a href="#dual">Dual backend</a></li>
+          <li><a href="#bench">Benchmarks</a></li>
+          <li><a href="#ai">Agent CLI</a></li>
+          <li><a href="#ecosystem">Ecosystem</a></li>
+          <li><a class="nav-external" href="https://github.com/karawangdev/wang">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">
+            <img class="hero-lockup" src="assets/wang-lockup.svg" width="460" height="140" alt="Wang">
+            <span class="hero-statement">A compact, self-hosted language for small native CLI tools.</span>
+          </h1>
+          <p class="hero-lede">Wang (<code>.wg</code>) is a self-hosted systems language from Karawang for CLI tools, automation scripts, and single-binary utilities. The compiler and ARM64 backend are written in pure Wang.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Install wangc</a>
+            <a class="text-link" href="https://github.com/karawangdev/wang">Source on GitHub</a>
+          </div>
+          <aside class="status-note" aria-label="Pre-1.0 status">
+            <p class="status-label">Status</p>
+            <p>Pre-1.0. Zero-<code>cc</code> ARM64 and <code>MAP_JIT</code> are verified on macOS ARM64; Linux ARM64 uses raw syscalls. No borrow checker yet; long-lived non-loop arena allocations are not freed per object.</p>
+          </aside>
+        </div>
+
+        <aside class="spec-plate" aria-label="Wang at a glance">
+          <span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span>
+          <div class="plate-head">
+            <img class="plate-icon" src="assets/wang-icon.svg" width="256" height="256" alt="">
+            <div>
+              <p class="plate-name">Wang <span class="plate-ext">.wg</span></p>
+              <p class="plate-origin">Karawang</p>
+            </div>
+          </div>
+          <div class="plate-metrics">
+            <div class="plate-metric">
+              <p class="plate-value">16 KB</p>
+              <p class="plate-label">Raw ARM64 Mach-O</p>
+              <p class="plate-note">zero-cc backend</p>
+            </div>
+            <div class="plate-metric">
+              <p class="plate-value">~300 KB</p>
+              <p class="plate-label">Self-hosted compiler</p>
+              <p class="plate-note">written in pure Wang</p>
+            </div>
+          </div>
+          <p class="plate-foot"><span>C99 release</span><span><code>MAP_JIT</code> runner + REPL</span><span>zero-cc ARM64</span></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--memory" id="memory" aria-labelledby="memory-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker"><span class="section-num">01</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+          <h2 id="memory-title">No GC. Automatic loop-scoped arenas.</h2>
+          <p class="section-lede">Static escape analysis finds loops whose temporary strings, slices, and vectors never leave the iteration. On those safe loops, codegen inserts <code>wg_arena_mark()</code> at the top and <code>wg_arena_reset()</code> at the bottom, so temporaries return to L1 cache in one pointer store instead of waiting for a collector.</p>
+        </header>
+
+        <div class="memory-grid">
+          <div class="memory-copy">
+            <p>There is no cleanup to write in Wang source. The loop below allocates a temporary label with <code>base + i64_to_str(i)</code> on every iteration and never frees it manually. Because <code>len(label)</code> is the only use and the string never escapes, the compiler manages its lifetime.</p>
+            <aside class="tradeoff" aria-labelledby="tradeoff-title">
+              <h3 id="tradeoff-title">When arenas fit, and when Rust-style ownership is stronger</h3>
+              <div class="tradeoff-row">
+                <p class="tradeoff-label">Good fit</p>
+                <p>CLIs, compilers, parsers, and batch loops, where temporaries live for a single iteration.</p>
+              </div>
+              <div class="tradeoff-row">
+                <p class="tradeoff-label">Stronger with ownership</p>
+                <p>Long-lived mutable graphs whose nodes must outlive loop iterations. Wang has no borrow checker yet, and arena allocations outside safe loops are not freed per object.</p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="memory-code">
+            <figure class="code-panel" aria-labelledby="arena-code-caption">
+              <figcaption class="panel-bar" id="arena-code-caption">
+                <span class="panel-title">loop.wg</span>
+                <button class="copy-btn" type="button" data-copy="#arena-code" data-copy-default="Copy snippet">Copy snippet</button>
+              </figcaption>
+              <pre tabindex="0" aria-label="Annotated Wang snippet"><code id="arena-code"><span class="tok-k">fn</span> join_labels(base: <span class="tok-t">str</span>, count: <span class="tok-t">i64</span>) -&gt; <span class="tok-t">i64</span> {
+    <span class="tok-k">var</span> total = <span class="tok-n">0</span>
+    <span class="tok-k">for</span> i <span class="tok-k">in</span> <span class="tok-n">0</span>..count {
+        <span class="tok-c">// escape analysis: label never leaves the loop</span>
+        <span class="tok-k">let</span> label = base + i64_to_str(i)
+        total += len(label)
+    }
+    <span class="tok-k">return</span> total
+}</code></pre>
+            </figure>
+
+            <div class="gen-rail" aria-labelledby="gen-title">
+              <div class="gen-head">
+                <h3 id="gen-title">Generated C99 around the loop</h3>
+                <p class="gen-note">Inserted automatically. No cleanup in source.</p>
+              </div>
+              <pre tabindex="0" aria-label="Generated C99 loop excerpt"><code><span class="tok-k">for</span> (long long wg_v_i = 0LL; wg_v_i &lt; wg_v_count; wg_v_i++) {
+    <span class="tok-hl">WgMark _wg_am = wg_arena_mark();</span>
+    WgStr wg_v_label = wg_str_cat(wg_v_base, wg_i64_to_str(wg_v_i));
+    wg_v_total += wg_str_len(wg_v_label);
+    <span class="tok-hl">wg_arena_reset(_wg_am);</span>
+}</code></pre>
+              <p class="gen-foot">Inside <code>wg_arena_reset</code>, restoring the watermark is one pointer store when the active chunk still matches: <code>wg_arena_cur = m.cur</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dual" id="dual" aria-labelledby="dual-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker"><span class="section-num">02</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+          <h2 id="dual-title">One language, two backends, and a ~300 KB self-hosted compiler.</h2>
+          <p class="section-lede">The entire compiler and the ARM64 backend are written in pure Wang. Switch between the in-memory JIT, the live REPL, the zero-cc ARM64 emitter, and the C99 release build.</p>
+        </header>
+
+        <div class="workbench" data-tabs>
+          <div class="tab-head">
+            <div class="tablist" role="tablist" aria-label="Wang execution mode" aria-describedby="mode-hint">
+              <button class="tab" type="button" role="tab" id="tab-jit" aria-controls="panel-jit" aria-selected="true" tabindex="0">JIT</button>
+              <button class="tab" type="button" role="tab" id="tab-repl" aria-controls="panel-repl" aria-selected="false" tabindex="-1">REPL</button>
+              <button class="tab" type="button" role="tab" id="tab-arm64" aria-controls="panel-arm64" aria-selected="false" tabindex="-1">Zero-cc ARM64</button>
+              <button class="tab" type="button" role="tab" id="tab-release" aria-controls="panel-release" aria-selected="false" tabindex="-1">Release</button>
+            </div>
+            <p class="tab-hint" id="mode-hint">Use <kbd>←</kbd> <kbd>→</kbd> or <kbd>Home</kbd> / <kbd>End</kbd> to switch. <kbd>Enter</kbd> or <kbd>Space</kbd> activates a focused tab.</p>
+          </div>
+
+          <div class="mode-panels">
+            <section class="mode-panel" id="panel-jit" role="tabpanel" aria-labelledby="tab-jit" data-panel="jit" data-active="true" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">JIT runner</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="JIT command"><code id="cmd-jit">wangc run --jit examples/fib.wg</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-jit" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Compiles Wang to in-memory ARM64 <code>MAP_JIT</code> code and runs it. No binary is written to disk.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>Execution</dt><dd>in-memory ARM64 <code>MAP_JIT</code></dd></div>
+                <div><dt>Disk artifact</dt><dd>none</dd></div>
+                <div><dt>Example</dt><dd><code>examples/fib.wg</code></dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-repl" role="tabpanel" aria-labelledby="tab-repl" data-panel="repl" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">Live REPL</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="REPL command"><code id="cmd-repl">wangc repl</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-repl" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Opens a live, interactive <code>MAP_JIT</code> ARM64 session.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>Mode</dt><dd>interactive session</dd></div>
+                <div><dt>Backend</dt><dd>ARM64 <code>MAP_JIT</code></dd></div>
+                <div><dt>Disk artifact</dt><dd>none</dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-arm64" role="tabpanel" aria-labelledby="tab-arm64" data-panel="arm64" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">Zero-cc ARM64 emitter</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="Zero-cc ARM64 command"><code id="cmd-arm64">wang_arm64 app.wg -o app</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-arm64" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Emits a 16 KB raw Mach-O directly, with zero <code>clang</code>, <code>ld</code>, or <code>libc</code>. Built-ins cover dynamic arrays, an FNV-1a hash map, SWAR <code>str_contains</code>, LSD radix sort, <code>str_split</code>, <code>map_keys</code>, and <code>read_all_stdin</code>.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>Target</dt><dd>macOS ARM64</dd></div>
+                <div><dt>Format</dt><dd>raw Mach-O, 16 KB</dd></div>
+                <div><dt>External tools</dt><dd>zero <code>clang</code>, <code>ld</code>, or <code>libc</code></dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-release" role="tabpanel" aria-labelledby="tab-release" data-panel="release" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">C99 release build</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="Release build command"><code id="cmd-release">wangc build --release app.wg -o app</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-release" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Compiles through the fixed-point, self-hosted Stage-2 C99 path (<code>seed.c == s2.c == s3.c</code>). Strings are true fat slices, <code>WgStr { ptr, len }</code>, with zero-copy <code>str_slice</code>, <code>str_sub</code>, <code>str_trim</code>, and <code>str_split</code>. Vectors use arena-backed <code>WgVec</code>.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>Bootstrap</dt><dd><code>seed.c == s2.c == s3.c</code></dd></div>
+                <div><dt>String view</dt><dd><code>WgStr { ptr, len }</code></dd></div>
+                <div><dt>Vector</dt><dd>arena <code>WgVec</code></dd></div>
+              </dl>
+            </section>
+          </div>
+
+          <p class="workbench-foot">All four modes ship in the same ~300 KB self-hosted compiler.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--bench" id="bench" aria-labelledby="bench-title">
+      <div class="wrap">
+        <header class="section-head section-head--split">
+          <div>
+            <p class="section-kicker"><span class="section-num">03</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+            <h2 id="bench-title">Seven runs on macOS ARM64, identical stdout.</h2>
+          </div>
+          <p class="section-lede">Measured at commit <code>e42bf83</code>. Bars show the minimum time in milliseconds; lower is faster. Wang rows also list the median time.</p>
+        </header>
+
+        <fieldset class="workload-picker">
+          <legend class="sr-only">Choose a benchmark workload</legend>
+          <div class="workload-options">
+            <label class="workload-option">
+              <input type="radio" name="workload" value="str_scan" checked>
+              <span class="workload-card">
+                <span class="workload-id">str_scan</span>
+                <span class="workload-desc">300k: concat + len + contains</span>
+              </span>
+            </label>
+            <label class="workload-option">
+              <input type="radio" name="workload" value="slice_trim">
+              <span class="workload-card">
+                <span class="workload-id">slice_trim</span>
+                <span class="workload-desc">1M: slice + trim + len</span>
+              </span>
+            </label>
+            <label class="workload-option">
+              <input type="radio" name="workload" value="split_count">
+              <span class="workload-card">
+                <span class="workload-id">split_count</span>
+                <span class="workload-desc">50k x 20 CSV tokens</span>
+              </span>
+            </label>
+            <label class="workload-option">
+              <input type="radio" name="workload" value="sort_i64">
+              <span class="workload-card">
+                <span class="workload-id">sort_i64</span>
+                <span class="workload-desc">200k LCG ints</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="bench-chart" data-bench-chart>
+          <div class="bench-chart-head">
+            <div>
+              <h3 class="bench-active-name" id="bench-workload-name">str_scan</h3>
+              <p class="bench-active-desc" id="bench-workload-desc">300k: concat + len + contains</p>
+            </div>
+            <ul class="bench-legend" aria-label="Series colors">
+              <li><span class="swatch swatch-amber" aria-hidden="true"></span><code>wangc --release</code></li>
+              <li><span class="swatch swatch-teal" aria-hidden="true"></span><code>wang_arm64</code></li>
+              <li><span class="swatch swatch-sage" aria-hidden="true"></span><code>clang -O3</code> / <code>rustc -O</code></li>
+            </ul>
+          </div>
+          <p class="bench-scale-note">Minimum milliseconds. Shorter bar is faster.</p>
+          <ol class="bench-bars" id="bench-bars" aria-labelledby="bench-workload-name">
+            <li class="bench-row">
+              <div class="bench-row-label">
+                <span class="bench-backend">wangc --release</span>
+                <span class="bench-backend-note">WgStr</span>
+              </div>
+              <div class="bench-track" aria-hidden="true"><span class="bench-fill bench-fill--amber" style="width: 24.50%"></span></div>
+              <div class="bench-numbers">
+                <span class="bench-main"><strong>8.23</strong> ms <span class="bench-tag">min</span></span>
+                <span class="bench-sub">median 8.61 ms</span>
+              </div>
+            </li>
+            <li class="bench-row">
+              <div class="bench-row-label">
+                <span class="bench-backend">wang_arm64</span>
+                <span class="bench-backend-note">zero-cc</span>
+              </div>
+              <div class="bench-track" aria-hidden="true"><span class="bench-fill bench-fill--teal" style="width: 36.44%"></span></div>
+              <div class="bench-numbers">
+                <span class="bench-main"><strong>12.24</strong> ms <span class="bench-tag">min</span></span>
+                <span class="bench-sub">median 12.73 ms</span>
+              </div>
+            </li>
+            <li class="bench-row">
+              <div class="bench-row-label">
+                <span class="bench-backend">clang -O3</span>
+              </div>
+              <div class="bench-track" aria-hidden="true"><span class="bench-fill bench-fill--sage" style="width: 87.82%"></span></div>
+              <div class="bench-numbers">
+                <span class="bench-main"><strong>29.50</strong> ms <span class="bench-tag">min</span></span>
+              </div>
+            </li>
+            <li class="bench-row">
+              <div class="bench-row-label">
+                <span class="bench-backend">rustc -O</span>
+              </div>
+              <div class="bench-track" aria-hidden="true"><span class="bench-fill bench-fill--sage" style="width: 100.00%"></span></div>
+              <div class="bench-numbers">
+                <span class="bench-main"><strong>33.59</strong> ms <span class="bench-tag">min</span></span>
+              </div>
+            </li>
+          </ol>
+          <p class="sr-only" role="status" aria-live="polite" id="bench-status"></p>
+        </div>
+
+        <aside class="methodology" aria-labelledby="method-title">
+          <h3 id="method-title">Methodology note</h3>
+          <div class="method-body">
+            <p>In <code>str_scan</code>, <code>clang -O3</code> used idiomatic <code>snprintf</code> and <code>rustc -O</code> used idiomatic <code>format!</code>, not hand-rolled arena allocators. Wang's timings reflect its default bump arena, automatic loop watermark reset, <code>WgStr</code>, and 2-digit integer table.</p>
+            <p class="method-meta">macOS ARM64, commit <code>e42bf83</code>, 7 runs, identical stdout. Workloads with no C measurement show <code>not run</code>; median values were reported only for Wang rows.</p>
+          </div>
+        </aside>
+
+        <details class="bench-details">
+          <summary>View the complete benchmark dataset as a table</summary>
+          <div class="table-scroll" role="region" aria-label="Benchmark dataset table" tabindex="0">
+            <table>
+              <caption>macOS ARM64 benchmark results at commit e42bf83, 7 runs, identical stdout. Times in milliseconds; lower is faster.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Workload</th>
+                  <th scope="col">Backend</th>
+                  <th scope="col">Min (ms)</th>
+                  <th scope="col">Median (ms)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="rowgroup" rowspan="4"><code>str_scan</code><span class="table-desc">300k: concat + len + contains</span></th>
+                  <td><code>wangc --release</code> (WgStr)</td>
+                  <td class="num">8.23</td>
+                  <td class="num">8.61</td>
+                </tr>
+                <tr>
+                  <td><code>wang_arm64</code> (zero-cc)</td>
+                  <td class="num">12.24</td>
+                  <td class="num">12.73</td>
+                </tr>
+                <tr>
+                  <td><code>clang -O3</code></td>
+                  <td class="num">29.50</td>
+                  <td class="missing">not reported</td>
+                </tr>
+                <tr>
+                  <td><code>rustc -O</code></td>
+                  <td class="num">33.59</td>
+                  <td class="missing">not reported</td>
+                </tr>
+
+                <tr>
+                  <th scope="rowgroup" rowspan="4"><code>slice_trim</code><span class="table-desc">1M: slice + trim + len</span></th>
+                  <td><code>wangc --release</code> (WgStr)</td>
+                  <td class="num">5.68</td>
+                  <td class="num">6.73</td>
+                </tr>
+                <tr>
+                  <td><code>wang_arm64</code> (zero-cc)</td>
+                  <td class="num">17.37</td>
+                  <td class="num">17.65</td>
+                </tr>
+                <tr>
+                  <td><code>clang -O3</code></td>
+                  <td class="num">4.70</td>
+                  <td class="missing">not reported</td>
+                </tr>
+                <tr>
+                  <td><code>rustc -O</code></td>
+                  <td class="num">4.92</td>
+                  <td class="missing">not reported</td>
+                </tr>
+
+                <tr>
+                  <th scope="rowgroup" rowspan="4"><code>split_count</code><span class="table-desc">50k x 20 CSV tokens</span></th>
+                  <td><code>wangc --release</code> (WgStr)</td>
+                  <td class="num">7.66</td>
+                  <td class="num">10.35</td>
+                </tr>
+                <tr>
+                  <td><code>wang_arm64</code> (zero-cc)</td>
+                  <td class="num">10.28</td>
+                  <td class="num">12.34</td>
+                </tr>
+                <tr>
+                  <td><code>clang -O3</code></td>
+                  <td class="missing">not run</td>
+                  <td class="missing">not run</td>
+                </tr>
+                <tr>
+                  <td><code>rustc -O</code></td>
+                  <td class="num">18.36</td>
+                  <td class="missing">not reported</td>
+                </tr>
+
+                <tr>
+                  <th scope="rowgroup" rowspan="4"><code>sort_i64</code><span class="table-desc">200k LCG ints</span></th>
+                  <td><code>wangc --release</code> (radix sort)</td>
+                  <td class="num">5.50</td>
+                  <td class="num">5.63</td>
+                </tr>
+                <tr>
+                  <td><code>wang_arm64</code> (zero-cc radix sort, 5.5 KB code)</td>
+                  <td class="num">8.47</td>
+                  <td class="num">10.73</td>
+                </tr>
+                <tr>
+                  <td><code>clang -O3</code></td>
+                  <td class="missing">not run</td>
+                  <td class="missing">not run</td>
+                </tr>
+                <tr>
+                  <td><code>rustc -O</code> (sort_unstable)</td>
+                  <td class="num">7.91</td>
+                  <td class="missing">not reported</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section section--ai" id="ai" aria-labelledby="ai-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker"><span class="section-num">04</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+          <h2 id="ai-title">A CLI that speaks JSON to coding agents.</h2>
+          <p class="section-lede">Six built-in commands let a coding agent inspect, test, fuzz, format, and query Wang projects without scraping human-oriented output.</p>
+        </header>
+
+        <div class="ai-grid">
+          <div class="cmd-manifest">
+            <h3 class="manifest-title">Built-in commands</h3>
+            <ol class="manifest-list">
+              <li class="manifest-row">
+                <code class="manifest-cmd">wangc outline --json</code>
+                <p class="manifest-desc">Compact signatures, no bodies.</p>
+              </li>
+              <li class="manifest-row">
+                <code class="manifest-cmd">wangc check --json</code>
+                <p class="manifest-desc">Structured diagnostics, for example <code>W0303</code>.</p>
+              </li>
+              <li class="manifest-row">
+                <code class="manifest-cmd">wangc test --json</code>
+                <p class="manifest-desc">Machine-readable test results.</p>
+              </li>
+              <li class="manifest-row">
+                <code class="manifest-cmd">wangc fuzz --json</code>
+                <p class="manifest-desc">Property fuzzer and binary-search shrinker.</p>
+              </li>
+              <li class="manifest-row">
+                <code class="manifest-cmd">wangc fmt --check</code>
+                <p class="manifest-desc">Checks the canonical 4-space formatter.</p>
+              </li>
+              <li class="manifest-row">
+                <code class="manifest-cmd">wangc lsp</code>
+                <p class="manifest-desc">Built-in Language Server with <code>documentSymbolProvider</code>.</p>
+              </li>
+            </ol>
+          </div>
+
+          <figure class="json-panel" aria-labelledby="json-caption">
+            <figcaption class="panel-bar" id="json-caption">
+              <span class="panel-title">wangc check --json</span>
+              <button class="copy-btn" type="button" data-copy="#json-sample" data-copy-default="Copy JSON">Copy JSON</button>
+            </figcaption>
+            <pre tabindex="0" aria-label="Sample wangc check JSON output"><code id="json-sample">{"ok":false,"file":"dup.wg","errors":[{"line":2,"col":4,"code":"W0303","msg":"duplicate function declaration: dup"}]}</code></pre>
+            <p class="json-note">Output for a duplicate function declaration at line 2, column 4. <code>W0303</code> reports duplicate declarations and wrong argument counts.</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="section-kicker"><span class="section-num">05</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+          <h2 id="ecosystem-title">Software already written in pure Wang.</h2>
+          <p class="section-lede">Beyond the compiler, two projects put the language to work in agent tooling and industrial control.</p>
+        </header>
+
+        <div class="project-list">
+          <article class="project" aria-labelledby="project-numbawang">
+            <div class="project-main">
+              <p class="project-index">Project 01</p>
+              <h3 id="project-numbawang">NumbaWang</h3>
+              <p class="project-type">Interactive AI coding agent TUI</p>
+              <a class="project-link" href="https://github.com/karawangdev/numbawang">karawangdev/numbawang</a>
+            </div>
+            <p class="project-desc">An interactive AI coding agent TUI, written in 100% pure Wang.</p>
+            <div class="project-proof">
+              <p class="proof-number">40/40</p>
+              <p class="proof-label">unit tests passing</p>
+              <p class="proof-note">Smoke tests passing against <code>e42bf83</code>.</p>
+            </div>
+          </article>
+
+          <article class="project" aria-labelledby="project-kara">
+            <div class="project-main">
+              <p class="project-index">Project 02</p>
+              <h3 id="project-kara">Kara</h3>
+              <p class="project-type">IoT, PLC, and ESP32 DSL compiler (<code>karac</code>)</p>
+              <a class="project-link" href="https://github.com/karawangdev/kara">karawangdev/kara</a>
+            </div>
+            <p class="project-desc">A DSL compiler for IoT, PLC, and ESP32 targets with unit checking and Arduino, ST, and HTML digital-twin codegen, written in 100% pure Wang.</p>
+            <div class="project-proof">
+              <p class="proof-number">38/38</p>
+              <p class="proof-label">smoke tests passing</p>
+              <p class="proof-note">Verified against <code>e42bf83</code>.</p>
+            </div>
+          </article>
+        </div>
+
+        <p class="batteries"><span class="batteries-label">Built-in batteries</span> JSON path, HTTP, PTY, <code>strip_ansi</code>, parallel <code>wgrep</code>, hash maps, sorting, and filesystem.</p>
+      </div>
+    </section>
+
+    <section class="section section--install" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <header class="section-head section-head--split">
+          <div>
+            <p class="section-kicker"><span class="section-num">06</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+            <h2 id="install-title">Build wangc from source.</h2>
+          </div>
+          <p class="section-lede">Clone the repository, compile the 100% Wang-authored compiler from <code>bootstrap/seed.c</code>, and install it to <code>~/.local/bin</code>. Copy the terminal steps, or hand the agent prompt to a coding agent.</p>
+        </header>
+
+        <div class="install-widget" data-tabs>
+          <div class="console-tabs" role="tablist" aria-label="Installation mode">
+            <button class="tab console-tab" type="button" role="tab" id="tab-install-agent" aria-controls="panel-install-agent" aria-selected="false" tabindex="-1">Agent</button>
+            <button class="tab console-tab" type="button" role="tab" id="tab-install-terminal" aria-controls="panel-install-terminal" aria-selected="true" tabindex="0">Terminal</button>
+          </div>
+
+          <section class="install-panel" id="panel-install-agent" role="tabpanel" aria-labelledby="tab-install-agent" data-panel="agent" tabindex="0">
+            <h3 class="install-panel-title">Agent prompt</h3>
+            <div class="install-console-box">
+              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) from <span class="tok-url">https://<wbr>github.com/<wbr>karawangdev/<wbr>wang</span>:
+git clone <span class="tok-url">https://<wbr>github.com/<wbr>karawangdev/<wbr>wang.git</span>
+cd wang &amp;&amp; make &amp;&amp; make install
+Read <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/llms.txt</span> first.</code></pre>
+              <button class="copy-btn" type="button" data-copy="#agent-prompt" data-copy-default="Copy" data-copy-name="Agent install prompt">Copy</button>
+            </div>
+          </section>
+
+          <section class="install-panel" id="panel-install-terminal" role="tabpanel" aria-labelledby="tab-install-terminal" data-panel="terminal" data-active="true" tabindex="0">
+            <h3 class="install-panel-title">Terminal commands</h3>
+            <div class="install-console-box">
+              <pre class="console-code" tabindex="0" aria-label="Terminal install commands"><code id="terminal-commands">git clone <span class="tok-url">https://<wbr>github.com/<wbr>karawangdev/<wbr>wang.git</span>
+cd wang
+make
+make install</code></pre>
+              <button class="copy-btn" type="button" data-copy="#terminal-commands" data-copy-default="Copy" data-copy-name="Terminal install commands">Copy</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="install-meta-row">
+          <a class="btn-outline" href="https://github.com/karawangdev/wang">Source on GitHub</a>
+          <div class="install-meta-links">
+            <a class="text-link" href="https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt">llms.txt</a>
+            <a class="text-link" href="https://github.com/karawangdev/wang/blob/main/LICENSE">LICENSE</a>
+          </div>
+          <p class="install-meta">Requires <code>cc</code> and <code>git</code>. <code>make install</code> writes <code>wangc</code> to <code>~/.local/bin</code>; override with <code>PREFIX=/your/bin</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="footer-brand" href="#top" aria-label="Wang, back to top">
+        <img src="assets/wang-lockup.svg" width="460" height="140" alt="">
+      </a>
+      <ul class="footer-links">
+        <li><a href="https://github.com/karawangdev/wang/blob/main/LICENSE">LICENSE</a></li>
+        <li><a href="https://github.com/karawangdev/wang">GitHub</a></li>
+        <li><a href="https://github.com/karawangdev/kara">Kara</a></li>
+        <li><a href="https://github.com/karawangdev/numbawang">NumbaWang</a></li>
+        <li><a href="https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt">llms.txt</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
+
+  <script type="application/json" id="bench-data">
+  {
+    "meta": {
+      "platform": "macOS ARM64",
+      "commit": "e42bf83",
+      "runs": 7,
+      "stdout": "identical"
+    },
+    "workloads": [
+      {
+        "id": "str_scan",
+        "name": "str_scan",
+        "desc": "300k: concat + len + contains",
+        "rows": [
+          {"backend": "wangc --release", "note": "WgStr", "series": "wangc", "min": 8.23, "median": 8.61},
+          {"backend": "wang_arm64", "note": "zero-cc", "series": "arm64", "min": 12.24, "median": 12.73},
+          {"backend": "clang -O3", "note": "", "series": "control", "min": 29.50, "median": null},
+          {"backend": "rustc -O", "note": "", "series": "control", "min": 33.59, "median": null}
+        ]
+      },
+      {
+        "id": "slice_trim",
+        "name": "slice_trim",
+        "desc": "1M: slice + trim + len",
+        "rows": [
+          {"backend": "wangc --release", "note": "WgStr", "series": "wangc", "min": 5.68, "median": 6.73},
+          {"backend": "wang_arm64", "note": "zero-cc", "series": "arm64", "min": 17.37, "median": 17.65},
+          {"backend": "clang -O3", "note": "", "series": "control", "min": 4.70, "median": null},
+          {"backend": "rustc -O", "note": "", "series": "control", "min": 4.92, "median": null}
+        ]
+      },
+      {
+        "id": "split_count",
+        "name": "split_count",
+        "desc": "50k x 20 CSV tokens",
+        "rows": [
+          {"backend": "wangc --release", "note": "WgStr", "series": "wangc", "min": 7.66, "median": 10.35},
+          {"backend": "wang_arm64", "note": "zero-cc", "series": "arm64", "min": 10.28, "median": 12.34},
+          {"backend": "clang -O3", "note": "", "series": "control", "min": null, "median": null},
+          {"backend": "rustc -O", "note": "", "series": "control", "min": 18.36, "median": null}
+        ]
+      },
+      {
+        "id": "sort_i64",
+        "name": "sort_i64",
+        "desc": "200k LCG ints",
+        "rows": [
+          {"backend": "wangc --release", "note": "radix sort", "series": "wangc", "min": 5.50, "median": 5.63},
+          {"backend": "wang_arm64", "note": "zero-cc radix sort, 5.5 KB code", "series": "arm64", "min": 8.47, "median": 10.73},
+          {"backend": "clang -O3", "note": "", "series": "control", "min": null, "median": null},
+          {"backend": "rustc -O", "note": "sort_unstable", "series": "control", "min": 7.91, "median": null}
+        ]
+      }
+    ]
+  }
+  </script>
+  <script src="site.js" defer></script>
+</body>
+</html>
