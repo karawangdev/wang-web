@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wang (.wg): a compact, self-hosted systems language</title>
-  <meta name="description" content="Wang is a self-hosted systems language from Karawang for CLI tools and small native binaries, with loop-scoped arenas, an in-memory ARM64 JIT, a zero-cc ARM64 emitter, and a C99 release backend.">
+  <title>Wang (.wg): pure-Wang self-hosted language for small native binaries</title>
+  <meta name="description" content="Wang (.wg) v0.1.48 is a 100% pure-Wang self-hosted language from Karawang for CLI tools and single-binary utilities. Zero-cc Mach-O, ELF64, PE32+ (x86_64 and Windows 11 ARM64), WASM, and C99.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090E0C">
   <link rel="icon" href="assets/wang-icon.svg" type="image/svg+xml">
@@ -27,10 +27,11 @@
       <nav class="primary-nav" id="primary-nav" aria-label="Primary">
         <ul class="nav-list">
           <li><a href="#memory">Memory</a></li>
-          <li><a href="#dual">Dual backend</a></li>
+          <li><a href="#dual">Backends</a></li>
           <li><a href="#bench">Benchmarks</a></li>
           <li><a href="#ai">Agent CLI</a></li>
-          <li><a href="#ecosystem">Ecosystem</a></li>
+          <li><a href="#ecosystem">Packages</a></li>
+          <li><a href="#install">Install</a></li>
           <li><a class="nav-external" href="https://github.com/karawangdev/wang">GitHub</a></li>
         </ul>
       </nav>
@@ -43,16 +44,21 @@
         <div class="hero-copy">
           <h1 class="hero-title" id="hero-title">
             <img class="hero-lockup" src="assets/wang-lockup.svg" width="460" height="140" alt="Wang">
-            <span class="hero-statement">A compact, self-hosted language for small native CLI tools.</span>
+            <span class="hero-statement">A pure-Wang, self-hosted language for tiny native binaries.</span>
           </h1>
-          <p class="hero-lede">Wang (<code>.wg</code>) is a self-hosted systems language from Karawang for CLI tools, automation scripts, and single-binary utilities. The compiler and ARM64 backend are written in pure Wang.</p>
+          <p class="hero-lede">Wang (<code>.wg</code>) is a 100% self-hosted systems language from Karawang for CLI tools, automation scripts, and single-binary utilities. Ship 16 to 34 KB native binaries across macOS, Linux, Windows, and WebAssembly with zero external runtime.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#install">Install wangc</a>
-            <a class="text-link" href="https://github.com/karawangdev/wang">Source on GitHub</a>
+            <a class="text-link" href="#ecosystem">Browse 32 pure-Wang tools</a>
+            <a class="text-link" href="https://github.com/karawangdev/wang">GitHub</a>
+          </div>
+          <div class="hero-curl" aria-label="Quick install command">
+            <pre tabindex="0"><code id="hero-curl-cmd">curl -fsSL https://raw.githubusercontent.com/karawangdev/wang/main/install.sh | sh</code></pre>
+            <button class="copy-btn" type="button" data-copy="#hero-curl-cmd" data-copy-default="Copy" data-copy-name="curl install command">Copy</button>
           </div>
           <aside class="status-note" aria-label="Pre-1.0 status">
-            <p class="status-label">Status</p>
-            <p>Pre-1.0. Zero-<code>cc</code> ARM64 and <code>MAP_JIT</code> are verified on macOS ARM64; Linux ARM64 uses raw syscalls. No borrow checker yet; long-lived non-loop arena allocations are not freed per object.</p>
+            <p class="status-label">Status &middot; v0.1.48</p>
+            <p>Pre-1.0 slow SemVer. Zero-<code>cc</code> backends are verified in CI on Linux x86_64 (<code>36/36</code>), Windows x86_64 (<code>35/35</code>), and real Windows 11 ARM64 (<code>16/16</code>), plus macOS ARM64 Mach-O (<code>35/35</code>), WASM (<code>9/35</code>), and C99 (<code>35/35</code>). No borrow checker yet.</p>
           </aside>
         </div>
 
@@ -62,7 +68,7 @@
             <img class="plate-icon" src="assets/wang-icon.svg" width="256" height="256" alt="">
             <div>
               <p class="plate-name">Wang <span class="plate-ext">.wg</span></p>
-              <p class="plate-origin">Karawang</p>
+              <p class="plate-origin">v0.1.48 &middot; KarawangDev</p>
             </div>
           </div>
           <div class="plate-metrics">
@@ -72,12 +78,22 @@
               <p class="plate-note">zero-cc backend</p>
             </div>
             <div class="plate-metric">
-              <p class="plate-value">~300 KB</p>
-              <p class="plate-label">Self-hosted compiler</p>
-              <p class="plate-note">written in pure Wang</p>
+              <p class="plate-value">420 KB</p>
+              <p class="plate-label"><code>wangc</code> compiler</p>
+              <p class="plate-note">100% pure Wang</p>
+            </div>
+            <div class="plate-metric">
+              <p class="plate-value">74/74</p>
+              <p class="plate-label">IR parity tests</p>
+              <p class="plate-note">688 KB / 0 diffs fixed point</p>
+            </div>
+            <div class="plate-metric">
+              <p class="plate-value">32</p>
+              <p class="plate-label">Pure-Wang packages</p>
+              <p class="plate-note">in krwg-tap registry</p>
             </div>
           </div>
-          <p class="plate-foot"><span>C99 release</span><span><code>MAP_JIT</code> runner + REPL</span><span>zero-cc ARM64</span></p>
+          <p class="plate-foot"><span>Mach-O</span><span>ELF64</span><span>PE32+ x64 &amp; ARM64</span><span>WASM</span><span>C99</span></p>
         </aside>
       </div>
     </section>
@@ -145,88 +161,161 @@
       <div class="wrap">
         <header class="section-head">
           <p class="section-kicker"><span class="section-num">02</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
-          <h2 id="dual-title">One language, two backends, and a ~300 KB self-hosted compiler.</h2>
-          <p class="section-lede">The entire compiler and the ARM64 backend are written in pure Wang. Switch between the in-memory JIT, the live REPL, the zero-cc ARM64 emitter, and the C99 release build.</p>
+          <h2 id="dual-title">One pure-Wang compiler, seven native targets.</h2>
+          <p class="section-lede"><code>tools/wang_ir.wg</code> emits raw Mach-O, ELF64, PE32+ (x86_64 and ARM64), WebAssembly, and ISO C99 directly from Wang Linear IR with no external linker required for native targets.</p>
         </header>
 
         <div class="workbench" data-tabs>
           <div class="tab-head">
             <div class="tablist" role="tablist" aria-label="Wang execution mode" aria-describedby="mode-hint">
-              <button class="tab" type="button" role="tab" id="tab-jit" aria-controls="panel-jit" aria-selected="true" tabindex="0">JIT</button>
-              <button class="tab" type="button" role="tab" id="tab-repl" aria-controls="panel-repl" aria-selected="false" tabindex="-1">REPL</button>
-              <button class="tab" type="button" role="tab" id="tab-arm64" aria-controls="panel-arm64" aria-selected="false" tabindex="-1">Zero-cc ARM64</button>
-              <button class="tab" type="button" role="tab" id="tab-release" aria-controls="panel-release" aria-selected="false" tabindex="-1">Release</button>
+              <button class="tab" type="button" role="tab" id="tab-arm64" aria-controls="panel-arm64" aria-selected="true" tabindex="0">macOS ARM64</button>
+              <button class="tab" type="button" role="tab" id="tab-linx64" aria-controls="panel-linx64" aria-selected="false" tabindex="-1">Linux x86_64</button>
+              <button class="tab" type="button" role="tab" id="tab-winx64" aria-controls="panel-winx64" aria-selected="false" tabindex="-1">Windows x64</button>
+              <button class="tab" type="button" role="tab" id="tab-winarm64" aria-controls="panel-winarm64" aria-selected="false" tabindex="-1">Windows ARM64</button>
+              <button class="tab" type="button" role="tab" id="tab-wasm" aria-controls="panel-wasm" aria-selected="false" tabindex="-1">WASM</button>
+              <button class="tab" type="button" role="tab" id="tab-release" aria-controls="panel-release" aria-selected="false" tabindex="-1">C99 Release</button>
+              <button class="tab" type="button" role="tab" id="tab-jit" aria-controls="panel-jit" aria-selected="false" tabindex="-1">JIT / REPL</button>
             </div>
-            <p class="tab-hint" id="mode-hint">Use <kbd>←</kbd> <kbd>→</kbd> or <kbd>Home</kbd> / <kbd>End</kbd> to switch. <kbd>Enter</kbd> or <kbd>Space</kbd> activates a focused tab.</p>
+            <p class="tab-hint" id="mode-hint">Use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>Home</kbd> / <kbd>End</kbd> to switch. <kbd>Enter</kbd> or <kbd>Space</kbd> activates a focused tab.</p>
           </div>
 
           <div class="mode-panels">
-            <section class="mode-panel" id="panel-jit" role="tabpanel" aria-labelledby="tab-jit" data-panel="jit" data-active="true" tabindex="0">
+            <section class="mode-panel" id="panel-arm64" role="tabpanel" aria-labelledby="tab-arm64" data-panel="arm64" data-active="true" tabindex="0">
               <div class="mode-main">
-                <h3 class="mode-title">JIT runner</h3>
+                <h3 class="mode-title">Zero-cc macOS ARM64 Mach-O</h3>
                 <div class="cmd-row">
-                  <pre class="cmd" tabindex="0" aria-label="JIT command"><code id="cmd-jit">wangc run --jit examples/fib.wg</code></pre>
-                  <button class="copy-btn" type="button" data-copy="#cmd-jit" data-copy-default="Copy command">Copy command</button>
-                </div>
-                <p class="mode-desc">Compiles Wang to in-memory ARM64 <code>MAP_JIT</code> code and runs it. No binary is written to disk.</p>
-              </div>
-              <dl class="spec-list">
-                <div><dt>Execution</dt><dd>in-memory ARM64 <code>MAP_JIT</code></dd></div>
-                <div><dt>Disk artifact</dt><dd>none</dd></div>
-                <div><dt>Example</dt><dd><code>examples/fib.wg</code></dd></div>
-              </dl>
-            </section>
-
-            <section class="mode-panel" id="panel-repl" role="tabpanel" aria-labelledby="tab-repl" data-panel="repl" tabindex="0">
-              <div class="mode-main">
-                <h3 class="mode-title">Live REPL</h3>
-                <div class="cmd-row">
-                  <pre class="cmd" tabindex="0" aria-label="REPL command"><code id="cmd-repl">wangc repl</code></pre>
-                  <button class="copy-btn" type="button" data-copy="#cmd-repl" data-copy-default="Copy command">Copy command</button>
-                </div>
-                <p class="mode-desc">Opens a live, interactive <code>MAP_JIT</code> ARM64 session.</p>
-              </div>
-              <dl class="spec-list">
-                <div><dt>Mode</dt><dd>interactive session</dd></div>
-                <div><dt>Backend</dt><dd>ARM64 <code>MAP_JIT</code></dd></div>
-                <div><dt>Disk artifact</dt><dd>none</dd></div>
-              </dl>
-            </section>
-
-            <section class="mode-panel" id="panel-arm64" role="tabpanel" aria-labelledby="tab-arm64" data-panel="arm64" tabindex="0">
-              <div class="mode-main">
-                <h3 class="mode-title">Zero-cc ARM64 emitter</h3>
-                <div class="cmd-row">
-                  <pre class="cmd" tabindex="0" aria-label="Zero-cc ARM64 command"><code id="cmd-arm64">wang_arm64 app.wg -o app</code></pre>
+                  <pre class="cmd" tabindex="0" aria-label="macOS ARM64 command"><code id="cmd-arm64">wang_ir examples/wcount.wg -o wcount</code></pre>
                   <button class="copy-btn" type="button" data-copy="#cmd-arm64" data-copy-default="Copy command">Copy command</button>
                 </div>
-                <p class="mode-desc">Emits a 16 KB raw Mach-O directly, with zero <code>clang</code>, <code>ld</code>, or <code>libc</code>. Built-ins cover dynamic arrays, an FNV-1a hash map, SWAR <code>str_contains</code>, LSD radix sort, <code>str_split</code>, <code>map_keys</code>, and <code>read_all_stdin</code>.</p>
+                <p class="mode-desc">Emits a 16 KB raw Mach-O directly with zero <code>clang</code> or <code>ld</code>. Supports all 35 runnable repository examples, SWAR 64 KB line counting, NEON SIMD helpers, generic <code>impl</code> dot-methods, and <code>CBZ</code>/<code>CBNZ</code> branch fusion.</p>
               </div>
               <dl class="spec-list">
-                <div><dt>Target</dt><dd>macOS ARM64</dd></div>
-                <div><dt>Format</dt><dd>raw Mach-O, 16 KB</dd></div>
-                <div><dt>External tools</dt><dd>zero <code>clang</code>, <code>ld</code>, or <code>libc</code></dd></div>
+                <div><dt>Format</dt><dd>raw Mach-O, ~16 KB</dd></div>
+                <div><dt>Examples</dt><dd>35/35 runnable</dd></div>
+                <div><dt>Self-host</dt><dd>688,128 B / 0 diffs</dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-linx64" role="tabpanel" aria-labelledby="tab-linx64" data-panel="linx64" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">Zero-cc Linux x86_64 ELF64</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="Linux x86_64 command"><code id="cmd-linx64">wang_ir examples/wcount.wg --target=linux-x86_64 -o wcount</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-linx64" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Direct Linux syscalls for <code>fs_exists</code>, <code>fs_read</code>, <code>fs_write</code>, <code>fs_size</code>, <code>fs_append</code>, <code>fs_remove</code>, streaming <code>fs_count_lines</code>, and <code>time_ms</code>, plus SSE2 <code>f64</code>, <code>vec_*</code>, CLI args, and portable string shims.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>CI suite</dt><dd>36/36 PASS (ubuntu-latest)</dd></div>
+                <div><dt>Examples</dt><dd>13/35 (<code>wcount</code>, <code>wcp</code>, <code>wtail</code>)</dd></div>
+                <div><dt>External tools</dt><dd>none</dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-winx64" role="tabpanel" aria-labelledby="tab-winx64" data-panel="winx64" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">Zero-cc Windows x86_64 PE32+</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="Windows x86_64 command"><code id="cmd-winx64">wang_ir examples/wcount.wg --target=windows-x86_64 -o wcount.exe</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-winx64" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Emits standalone <code>.exe</code> binaries with a 12-import <code>kernel32.dll</code> table (<code>HeapAlloc</code>, <code>GetCommandLineA</code>, <code>CreateFileA</code>, <code>ReadFile</code>, <code>WriteFile</code>, <code>GetFileAttributesA</code>), SSE2 <code>f64</code>, <code>vec_*</code>, and native <code>wcount.exe</code>.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>CI suite</dt><dd>35/35 PASS (windows-latest)</dd></div>
+                <div><dt>Examples</dt><dd>9/35 (incl. <code>wcount.exe</code>)</dd></div>
+                <div><dt>External tools</dt><dd>none</dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-winarm64" role="tabpanel" aria-labelledby="tab-winarm64" data-panel="winarm64" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">Zero-cc Windows 11 ARM64 PE32+</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="Windows ARM64 command"><code id="cmd-winarm64">wang_ir examples/hello.wg --target=windows-arm64 -o hello.exe</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-winarm64" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Emits <code>0xAA64</code> PE32+ images with <code>DYNAMIC_BASE</code> (<code>0x8140</code>), OS/Subsystem <code>6.2</code>, <code>.reloc</code> section, 6-import <code>.idata</code>, dynamic vectors, <code>INT64_MIN</code>-safe <code>i64_to_str</code>, clamped <code>strslice</code>, and quote-aware CLI args. Preserves <code>x18</code> TEB.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>CI suite</dt><dd>16/16 PASS (windows-11-arm)</dd></div>
+                <div><dt>OS tested</dt><dd>Windows NT 10.0.26200.0</dd></div>
+                <div><dt>External tools</dt><dd>none</dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-wasm" role="tabpanel" aria-labelledby="tab-wasm" data-panel="wasm" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">Raw WebAssembly emitter</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="WASM command"><code id="cmd-wasm">wang_ir examples/wcsv.wg --target=wasm -o wcsv.wasm</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-wasm" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Direct binary <code>.wasm</code> emission with linear-memory bump allocator, <code>i64</code>/<code>f64</code> operations, <code>vec_pop</code>, generic <code>impl</code> methods, <code>match</code> guards, and pure-Wang string shims verified in Node.js.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>Examples</dt><dd>9/35 (incl. <code>wcsv</code>)</dd></div>
+                <div><dt>Runtime</dt><dd>Node.js / browser playground</dd></div>
+                <div><dt>External tools</dt><dd>no Emscripten / Binaryen</dd></div>
               </dl>
             </section>
 
             <section class="mode-panel" id="panel-release" role="tabpanel" aria-labelledby="tab-release" data-panel="release" tabindex="0">
               <div class="mode-main">
-                <h3 class="mode-title">C99 release build</h3>
+                <h3 class="mode-title">ISO C99 release build</h3>
                 <div class="cmd-row">
-                  <pre class="cmd" tabindex="0" aria-label="Release build command"><code id="cmd-release">wangc build --release app.wg -o app</code></pre>
+                  <pre class="cmd" tabindex="0" aria-label="Release build command"><code id="cmd-release">wangc build --strip app.wg -o app</code></pre>
                   <button class="copy-btn" type="button" data-copy="#cmd-release" data-copy-default="Copy command">Copy command</button>
                 </div>
-                <p class="mode-desc">Compiles through the fixed-point, self-hosted Stage-2 C99 path (<code>seed.c == s2.c == s3.c</code>). Strings are true fat slices, <code>WgStr { ptr, len }</code>, with zero-copy <code>str_slice</code>, <code>str_sub</code>, <code>str_trim</code>, and <code>str_split</code>. Vectors use arena-backed <code>WgVec</code>.</p>
+                <p class="mode-desc">Compiles through the fixed-point Stage-2 pure-Wang compiler (<code>seed.c == s2.c == s3.c</code>). Emits clean ISO C99 with fat-slice <code>WgStr</code>, arena-backed <code>WgVec</code>, and full POSIX/C99 stdlib support (<code>35/35</code> examples link with <code>cc -O2</code>).</p>
               </div>
               <dl class="spec-list">
                 <div><dt>Bootstrap</dt><dd><code>seed.c == s2.c == s3.c</code></dd></div>
-                <div><dt>String view</dt><dd><code>WgStr { ptr, len }</code></dd></div>
-                <div><dt>Vector</dt><dd>arena <code>WgVec</code></dd></div>
+                <div><dt>Binary size</dt><dd>32.7 to 34.0 KB stripped</dd></div>
+                <div><dt>Examples</dt><dd>35/35 link cleanly</dd></div>
+              </dl>
+            </section>
+
+            <section class="mode-panel" id="panel-jit" role="tabpanel" aria-labelledby="tab-jit" data-panel="jit" tabindex="0">
+              <div class="mode-main">
+                <h3 class="mode-title">In-memory MAP_JIT &amp; live REPL</h3>
+                <div class="cmd-row">
+                  <pre class="cmd" tabindex="0" aria-label="JIT command"><code id="cmd-jit">wang_ir --jit examples/fib.wg</code></pre>
+                  <button class="copy-btn" type="button" data-copy="#cmd-jit" data-copy-default="Copy command">Copy command</button>
+                </div>
+                <p class="mode-desc">Executes Wang code directly in memory via ARM64 <code>MAP_JIT</code> without writing a binary to disk. Pass <code>--repl</code> for an interactive session or <code>--eval EXPR</code> for quick calculations.</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>Execution</dt><dd>in-memory ARM64 <code>MAP_JIT</code></dd></div>
+                <div><dt>Disk artifact</dt><dd>none</dd></div>
+                <div><dt>Flags</dt><dd><code>--jit</code>, <code>--repl</code>, <code>--eval</code></dd></div>
               </dl>
             </section>
           </div>
 
-          <p class="workbench-foot">All four modes ship in the same ~300 KB self-hosted compiler.</p>
+          <p class="workbench-foot">See the evidence-backed <a class="inline-link" href="https://github.com/karawangdev/wang/blob/main/docs/support-matrix.md">support matrix</a> and <a class="inline-link" href="https://github.com/karawangdev/wang/blob/main/docs/stability.md">stability policy</a>. All backend tests run automatically on GitHub Actions.</p>
+        </div>
+
+        <div class="matrix-scroll" role="region" aria-label="Target coverage matrix" tabindex="0">
+          <table class="matrix-table">
+            <caption>Verified Wave 4 target coverage at v0.1.48 (35 runnable examples; math_mod.wg is a library module).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Target</th>
+                <th scope="col">Format</th>
+                <th scope="col">Examples</th>
+                <th scope="col">CI / Verification</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">35/35</td><td>74/74 IR parity, 26/26 stdlib, 688 KB fixed point</td></tr>
+              <tr><td><code>c</code></td><td>ISO C99 (<code>cc -O2</code>)</td><td class="num">35/35</td><td>100% example link parity</td></tr>
+              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">13/35</td><td>36/36 PASS (<code>ubuntu-latest</code>, run <code>52686096274</code>)</td></tr>
+              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">9/35</td><td>35/35 PASS (<code>windows-latest</code>, incl. <code>wcount.exe</code>)</td></tr>
+              <tr><td><code>wasm</code></td><td>Raw <code>.wasm</code></td><td class="num">9/35</td><td>Node.js execution in <code>tests/ir_test.sh</code></td></tr>
+              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">3/35</td><td>16/16 PASS (<code>windows-11-arm</code> <code>10.0.26200.0</code>)</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -238,7 +327,7 @@
             <p class="section-kicker"><span class="section-num">03</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
             <h2 id="bench-title">Seven runs on macOS ARM64, identical stdout.</h2>
           </div>
-          <p class="section-lede">Measured at commit <code>e42bf83</code>. Bars show the minimum time in milliseconds; lower is faster. Wang rows also list the median time.</p>
+          <p class="section-lede">Micro-benchmark bars measured at commit <code>e42bf83</code> (lower is faster). Newer CLI benchmarks from <code>v0.1.32</code> and self-compile A/B timings from <code>v0.1.41</code> are summarized below.</p>
         </header>
 
         <fieldset class="workload-picker">
@@ -334,15 +423,15 @@
         </div>
 
         <aside class="methodology" aria-labelledby="method-title">
-          <h3 id="method-title">Methodology note</h3>
+          <h3 id="method-title">CLI &amp; self-compile timings</h3>
           <div class="method-body">
-            <p>In <code>str_scan</code>, <code>clang -O3</code> used idiomatic <code>snprintf</code> and <code>rustc -O</code> used idiomatic <code>format!</code>, not hand-rolled arena allocators. Wang's timings reflect its default bump arena, automatic loop watermark reset, <code>WgStr</code>, and 2-digit integer table.</p>
-            <p class="method-meta">macOS ARM64, commit <code>e42bf83</code>, 7 runs, identical stdout. Workloads with no C measurement show <code>not run</code>; median values were reported only for Wang rows.</p>
+            <p><strong>wcount (51.0 MB, 1M lines, v0.1.32):</strong> <code>wang_ir</code> zero-cc finished in <code>14.99 ms</code> (16.7 KB binary) and <code>wangc</code> in <code>16.27 ms</code> (50.4 KB), compared to system <code>wc -l</code> at <code>56.56 ms</code>. <strong>wgrep (46.5 MB, 280 hits):</strong> <code>5.09 ms</code> (~9.1 GB/s) vs <code>rg</code> at <code>12.07 ms</code>.</p>
+            <p class="method-meta"><strong>wang_ir self-compile (v0.1.41 interleaved A/B vs v0.1.40):</strong> <code>ns1 --no-opt</code> dropped from <code>486.61 ms</code> to <code>278.44 ms</code> (-42.8%), <code>s0 --opt</code> from <code>296.09 ms</code> to <code>267.38 ms</code> (-9.7%), and <code>ns1 --opt</code> from <code>942.40 ms</code> to <code>877.09 ms</code> (-6.9%).</p>
           </div>
         </aside>
 
         <details class="bench-details">
-          <summary>View the complete benchmark dataset as a table</summary>
+          <summary>View the complete e42bf83 micro-benchmark table</summary>
           <div class="table-scroll" role="region" aria-label="Benchmark dataset table" tabindex="0">
             <table>
               <caption>macOS ARM64 benchmark results at commit e42bf83, 7 runs, identical stdout. Times in milliseconds; lower is faster.</caption>
@@ -467,7 +556,7 @@
               </li>
               <li class="manifest-row">
                 <code class="manifest-cmd">wangc check --json</code>
-                <p class="manifest-desc">Structured diagnostics, for example <code>W0303</code>.</p>
+                <p class="manifest-desc">Structured diagnostics, for example <code>W0303</code>, with actionable <code>hint</code>.</p>
               </li>
               <li class="manifest-row">
                 <code class="manifest-cmd">wangc test --json</code>
@@ -502,45 +591,446 @@
 
     <section class="section section--ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
       <div class="wrap">
-        <header class="section-head">
-          <p class="section-kicker"><span class="section-num">05</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
-          <h2 id="ecosystem-title">Software already written in pure Wang.</h2>
-          <p class="section-lede">Beyond the compiler, two projects put the language to work in agent tooling and industrial control.</p>
+        <header class="section-head section-head--split">
+          <div>
+            <p class="section-kicker"><span class="section-num">05</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
+            <h2 id="ecosystem-title">Software already written in pure Wang.</h2>
+          </div>
+          <p class="section-lede">32 pure-Wang packages are published in <a class="inline-link" href="https://github.com/karawangdev/krwg-tap">krwg-tap</a> and installable with one command through <a class="inline-link" href="https://github.com/karawangdev/krwg"><code>krwg</code> (<code>kw</code>)</a>.</p>
         </header>
 
         <div class="project-list">
           <article class="project" aria-labelledby="project-numbawang">
             <div class="project-main">
-              <p class="project-index">Project 01</p>
+              <p class="project-index">Flagship 01</p>
               <h3 id="project-numbawang">NumbaWang</h3>
-              <p class="project-type">Interactive AI coding agent TUI</p>
+              <p class="project-type">AI coding agent harness (<code>nw</code>)</p>
               <a class="project-link" href="https://github.com/karawangdev/numbawang">karawangdev/numbawang</a>
             </div>
-            <p class="project-desc">An interactive AI coding agent TUI, written in 100% pure Wang.</p>
+            <p class="project-desc">An ultra-light self-compiling AI coding agent TUI written in 100% pure Wang, shipped in <code>krwg-tap</code> as <code>kw install numbawang</code>.</p>
             <div class="project-proof">
-              <p class="proof-number">40/40</p>
-              <p class="proof-label">unit tests passing</p>
-              <p class="proof-note">Smoke tests passing against <code>e42bf83</code>.</p>
+              <p class="proof-number">v0.0.5</p>
+              <p class="proof-label">MIT &middot; pure Wang</p>
+              <p class="proof-note">Also featured: 40/40 unit tests.</p>
             </div>
           </article>
 
           <article class="project" aria-labelledby="project-kara">
             <div class="project-main">
-              <p class="project-index">Project 02</p>
+              <p class="project-index">Flagship 02</p>
               <h3 id="project-kara">Kara</h3>
               <p class="project-type">IoT, PLC, and ESP32 DSL compiler (<code>karac</code>)</p>
               <a class="project-link" href="https://github.com/karawangdev/kara">karawangdev/kara</a>
             </div>
-            <p class="project-desc">A DSL compiler for IoT, PLC, and ESP32 targets with unit checking and Arduino, ST, and HTML digital-twin codegen, written in 100% pure Wang.</p>
+            <p class="project-desc">A DSL compiler for IoT, PLC, and ESP32 targets with unit checking and Arduino, Structured Text, and HTML digital-twin codegen in 100% pure Wang.</p>
             <div class="project-proof">
               <p class="proof-number">38/38</p>
               <p class="proof-label">smoke tests passing</p>
-              <p class="proof-note">Verified against <code>e42bf83</code>.</p>
+              <p class="proof-note">Sister language (<code>.kr</code>) by KarawangDev.</p>
+            </div>
+          </article>
+
+          <article class="project" aria-labelledby="project-gui">
+            <div class="project-main">
+              <p class="project-index">Flagship 03</p>
+              <h3 id="project-gui">wterm, wgpu &amp; wview</h3>
+              <p class="project-type">Native GPU terminal, UI runtime &amp; WebView shell</p>
+              <a class="project-link" href="https://github.com/karawangdev/wgpu">karawangdev/wgpu</a>
+            </div>
+            <p class="project-desc">A 53 KB native GPU terminal emulator (<code>wterm</code>, SDL2 + CoreText emoji), a 34 KB GPU UI runtime (<code>wgpu</code>), and a 68 KB desktop WebView shell (<code>wview</code>) written in pure Wang.</p>
+            <div class="project-proof">
+              <p class="proof-number">34 to 68 KB</p>
+              <p class="proof-label">native GUI stack</p>
+              <p class="proof-note">Install via <code>kw install wterm wgpu wview</code>.</p>
             </div>
           </article>
         </div>
 
-        <p class="batteries"><span class="batteries-label">Built-in batteries</span> JSON path, HTTP, PTY, <code>strip_ansi</code>, parallel <code>wgrep</code>, hash maps, sorting, and filesystem.</p>
+        <div class="registry-block" id="registry" aria-labelledby="registry-title">
+          <div class="registry-head">
+            <div>
+              <h3 id="registry-title">krwg-tap package directory</h3>
+              <p class="registry-sub">All 32 pure-Wang (<code>lang=wg</code>) packages from <a class="inline-link" href="https://github.com/karawangdev/krwg-tap">karawangdev/krwg-tap</a>. Machine-readable snapshot: <a class="inline-link" href="packages.json">packages.json</a>.</p>
+            </div>
+            <div class="registry-cta">
+              <pre tabindex="0"><code id="kw-list-cmd">kw list</code></pre>
+              <button class="copy-btn" type="button" data-copy="#kw-list-cmd" data-copy-default="Copy" data-copy-name="kw list command">Copy</button>
+            </div>
+          </div>
+
+          <div class="registry-controls">
+            <div class="pkg-filters" role="group" aria-label="Filter packages by category">
+              <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All (32)</button>
+              <button class="filter-btn" type="button" data-filter="flagship" aria-pressed="false">Flagship (6)</button>
+              <button class="filter-btn" type="button" data-filter="cli" aria-pressed="false">Core CLI (14)</button>
+              <button class="filter-btn" type="button" data-filter="dev" aria-pressed="false">Dev &amp; Net (12)</button>
+            </div>
+            <div class="pkg-search-wrap">
+              <label class="sr-only" for="pkg-search">Search pure-Wang packages</label>
+              <input id="pkg-search" class="pkg-search" type="search" placeholder="Search packages (e.g. grep, json, term)" autocomplete="off">
+            </div>
+          </div>
+
+          <p class="pkg-count" id="pkg-count" role="status" aria-live="polite">Showing 32 of 32 pure-Wang packages.</p>
+
+          <ul class="pkg-grid" id="pkg-grid">
+          <li class="pkg-row" data-pkg-cat="flagship" data-pkg-name="mdlp">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/mdlp">mdlp</a>
+              <span class="pkg-meta">v0.4.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Fast 51KB multi-platform media downloader (YouTube, TikTok, X, IG, HLS)</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-mdlp">kw install mdlp</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-mdlp" data-copy-default="Copy" data-copy-name="kw install mdlp">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="flagship" data-pkg-name="numbawang">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/karawangdev/numbawang">numbawang</a>
+              <span class="pkg-meta">v0.0.5 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">NumbaWang (nw): ultra-light self-compiling AI coding harness in pure Wang</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-numbawang">kw install numbawang</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-numbawang" data-copy-default="Copy" data-copy-name="kw install numbawang">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="flagship" data-pkg-name="semu">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/semu">semu</a>
+              <span class="pkg-meta">v0.3.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Experimental PQ &amp; anti-AI mirage crypto lab in pure Wang (SILUMAN, FATAMORGANA, CERMIN)</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-semu">kw install semu</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-semu" data-copy-default="Copy" data-copy-name="kw install semu">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wb64">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wb64">wb64</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 33KB Base64 encoder CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wb64">kw install wb64</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wb64" data-copy-default="Copy" data-copy-name="kw install wb64">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wcat">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wcat">wcat</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Streaming binary-safe cat</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wcat">kw install wcat</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wcat" data-copy-default="Copy" data-copy-name="kw install wcat">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wcount">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wcount">wcount</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Fast wc -l line counter</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wcount">kw install wcount</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wcount" data-copy-default="Copy" data-copy-name="kw install wcount">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wcp">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wcp">wcp</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Fast clonefile/streaming cp</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wcp">kw install wcp</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wcp" data-copy-default="Copy" data-copy-name="kw install wcp">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wcsv">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wcsv">wcsv</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">CSV &amp; category aggregator with JSON output</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wcsv">kw install wcsv</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wcsv" data-copy-default="Copy" data-copy-name="kw install wcsv">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wdiff">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wdiff">wdiff</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Line-by-line ANSI file diff</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wdiff">kw install wdiff</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wdiff" data-copy-default="Copy" data-copy-name="kw install wdiff">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wdu">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wdu">wdu</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Disk usage summary by extension</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wdu">kw install wdu</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wdu" data-copy-default="Copy" data-copy-name="kw install wdu">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wenv">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wenv">wenv</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">.env vs .env.example CI linter</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wenv">kw install wenv</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wenv" data-copy-default="Copy" data-copy-name="kw install wenv">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wfind">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wfind">wfind</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Fast directory traversal</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wfind">kw install wfind</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wfind" data-copy-default="Copy" data-copy-name="kw install wfind">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="flagship" data-pkg-name="wgpu">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/karawangdev/wgpu">wgpu</a>
+              <span class="pkg-meta">v0.1.0 &middot; karawangdev</span>
+            </div>
+            <p class="pkg-desc">Ultra-light native GPU UI runtime (34 KB, SDL2) for Wang</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wgpu">kw install wgpu</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wgpu" data-copy-default="Copy" data-copy-name="kw install wgpu">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wgrep">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wgrep">wgrep</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Blazing-fast NEON + mmap grep CLI (34KB)</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wgrep">kw install wgrep</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wgrep" data-copy-default="Copy" data-copy-name="kw install wgrep">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="whex">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/whex">whex</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">NUL-safe binary hex dump</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-whex">kw install whex</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-whex" data-copy-default="Copy" data-copy-name="kw install whex">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wjq">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wjq">wjq</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny JSON query CLI</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wjq">kw install wjq</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wjq" data-copy-default="Copy" data-copy-name="kw install wjq">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wlog">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wlog">wlog</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Nginx/Apache CLF &amp; JSONL log analyzer (13ms/100k)</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wlog">kw install wlog</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wlog" data-copy-default="Copy" data-copy-name="kw install wlog">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wport">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wport">wport</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 33KB local TCP port checker CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wport">kw install wport</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wport" data-copy-default="Copy" data-copy-name="kw install wport">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wrepo">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wrepo">wrepo</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 34KB repository summary &amp; git status CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wrepo">kw install wrepo</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wrepo" data-copy-default="Copy" data-copy-name="kw install wrepo">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wstat">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wstat">wstat</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Text stats &amp; word frequency CLI</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wstat">kw install wstat</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wstat" data-copy-default="Copy" data-copy-name="kw install wstat">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wsum">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wsum">wsum</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 33KB file size &amp; deterministic checksum CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wsum">kw install wsum</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wsum" data-copy-default="Copy" data-copy-name="kw install wsum">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wtail">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wtail">wtail</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Backwards-seeking tail</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wtail">kw install wtail</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wtail" data-copy-default="Copy" data-copy-name="kw install wtail">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wtask">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wtask">wtask</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny task runner (just/make)</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wtask">kw install wtask</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wtask" data-copy-default="Copy" data-copy-name="kw install wtask">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="flagship" data-pkg-name="wterm">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wterm">wterm</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Ultra-light native GPU terminal emulator (53 KB, SDL2 + CoreText emoji)</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wterm">kw install wterm</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wterm" data-copy-default="Copy" data-copy-name="kw install wterm">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wtime">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wtime">wtime</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 33KB command timer &amp; mini-benchmark CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wtime">kw install wtime</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wtime" data-copy-default="Copy" data-copy-name="kw install wtime">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wtodo">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wtodo">wtodo</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 34KB TODO/FIXME/HACK/XXX scanner CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wtodo">kw install wtodo</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wtodo" data-copy-default="Copy" data-copy-name="kw install wtodo">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wtree">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wtree">wtree</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Visual directory tree viewer</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wtree">kw install wtree</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wtree" data-copy-default="Copy" data-copy-name="kw install wtree">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wuniq">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wuniq">wuniq</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Order-preserving duplicate line filter</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wuniq">kw install wuniq</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wuniq" data-copy-default="Copy" data-copy-name="kw install wuniq">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wurl">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wurl">wurl</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 33KB URL encoder CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wurl">kw install wurl</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wurl" data-copy-default="Copy" data-copy-name="kw install wurl">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="dev" data-pkg-name="wuuid">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wuuid">wuuid</a>
+              <span class="pkg-meta">v0.1.0 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Tiny 33KB UUIDv4 generator CLI with --json</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wuuid">kw install wuuid</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wuuid" data-copy-default="Copy" data-copy-name="kw install wuuid">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="flagship" data-pkg-name="wview">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/karawangdev/wview">wview</a>
+              <span class="pkg-meta">v0.1.0 &middot; karawangdev</span>
+            </div>
+            <p class="pkg-desc">Ultra-light native WebView shell (68 KB) for KarawangDev desktop apps</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wview">kw install wview</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wview" data-copy-default="Copy" data-copy-name="kw install wview">Copy</button>
+            </div>
+          </li>
+          <li class="pkg-row" data-pkg-cat="cli" data-pkg-name="wwhich">
+            <div class="pkg-head">
+              <a class="pkg-name" href="https://github.com/madnaen/wwhich">wwhich</a>
+              <span class="pkg-meta">v0.1.1 &middot; madnaen</span>
+            </div>
+            <p class="pkg-desc">Fast PATH executable lookup</p>
+            <div class="pkg-install">
+              <code id="pkg-cmd-wwhich">kw install wwhich</code>
+              <button class="copy-btn pkg-copy" type="button" data-copy="#pkg-cmd-wwhich" data-copy-default="Copy" data-copy-name="kw install wwhich">Copy</button>
+            </div>
+          </li>
+          </ul>
+          <p class="pkg-empty" id="pkg-empty" hidden>No packages match that filter. Clear your search or switch to All (32).</p>
+        </div>
+
+        <p class="batteries"><span class="batteries-label">Built-in batteries</span> JSON path, PTY, <code>strip_ansi</code>, SWAR <code>fs_count_lines</code>, parallel <code>wgrep</code>, hash maps, radix sort, globbing, and <code>embed_file</code>.</p>
       </div>
     </section>
 
@@ -549,30 +1039,37 @@
         <header class="section-head section-head--split">
           <div>
             <p class="section-kicker"><span class="section-num">06</span><span class="dual-rule" aria-hidden="true"><span class="dual-amber"></span><span class="dual-teal"></span><span class="dual-line"></span></span></p>
-            <h2 id="install-title">Build wangc from source.</h2>
+            <h2 id="install-title">Install Wang in one command.</h2>
           </div>
-          <p class="section-lede">Clone the repository, compile the 100% Wang-authored compiler from <code>bootstrap/seed.c</code>, and install it to <code>~/.local/bin</code>. Copy the terminal steps, or hand the agent prompt to a coding agent.</p>
+          <p class="section-lede">Use the one-line <code>curl</code> installer, Homebrew via <code>karawangdev/tap</code>, build from source, or hand the prompt directly to a coding agent.</p>
         </header>
 
         <div class="install-widget" data-tabs>
           <div class="console-tabs" role="tablist" aria-label="Installation mode">
+            <button class="tab console-tab" type="button" role="tab" id="tab-install-curl" aria-controls="panel-install-curl" aria-selected="true" tabindex="0">curl</button>
+            <button class="tab console-tab" type="button" role="tab" id="tab-install-brew" aria-controls="panel-install-brew" aria-selected="false" tabindex="-1">Homebrew</button>
+            <button class="tab console-tab" type="button" role="tab" id="tab-install-terminal" aria-controls="panel-install-terminal" aria-selected="false" tabindex="-1">Source</button>
             <button class="tab console-tab" type="button" role="tab" id="tab-install-agent" aria-controls="panel-install-agent" aria-selected="false" tabindex="-1">Agent</button>
-            <button class="tab console-tab" type="button" role="tab" id="tab-install-terminal" aria-controls="panel-install-terminal" aria-selected="true" tabindex="0">Terminal</button>
           </div>
 
-          <section class="install-panel" id="panel-install-agent" role="tabpanel" aria-labelledby="tab-install-agent" data-panel="agent" tabindex="0">
-            <h3 class="install-panel-title">Agent prompt</h3>
+          <section class="install-panel" id="panel-install-curl" role="tabpanel" aria-labelledby="tab-install-curl" data-panel="curl" data-active="true" tabindex="0">
+            <h3 class="install-panel-title">One-line curl installer</h3>
             <div class="install-console-box">
-              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) from <span class="tok-url">https://<wbr>github.com/<wbr>karawangdev/<wbr>wang</span>:
-git clone <span class="tok-url">https://<wbr>github.com/<wbr>karawangdev/<wbr>wang.git</span>
-cd wang &amp;&amp; make &amp;&amp; make install
-Read <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/llms.txt</span> first.</code></pre>
-              <button class="copy-btn" type="button" data-copy="#agent-prompt" data-copy-default="Copy" data-copy-name="Agent install prompt">Copy</button>
+              <pre class="console-code" tabindex="0" aria-label="curl install command"><code id="curl-command">curl -fsSL <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/install.sh</span> | sh</code></pre>
+              <button class="copy-btn" type="button" data-copy="#curl-command" data-copy-default="Copy" data-copy-name="curl install command">Copy</button>
             </div>
           </section>
 
-          <section class="install-panel" id="panel-install-terminal" role="tabpanel" aria-labelledby="tab-install-terminal" data-panel="terminal" data-active="true" tabindex="0">
-            <h3 class="install-panel-title">Terminal commands</h3>
+          <section class="install-panel" id="panel-install-brew" role="tabpanel" aria-labelledby="tab-install-brew" data-panel="brew" tabindex="0">
+            <h3 class="install-panel-title">Homebrew install</h3>
+            <div class="install-console-box">
+              <pre class="console-code" tabindex="0" aria-label="Homebrew install command"><code id="brew-command">brew install karawangdev/tap/wang</code></pre>
+              <button class="copy-btn" type="button" data-copy="#brew-command" data-copy-default="Copy" data-copy-name="Homebrew install command">Copy</button>
+            </div>
+          </section>
+
+          <section class="install-panel" id="panel-install-terminal" role="tabpanel" aria-labelledby="tab-install-terminal" data-panel="terminal" tabindex="0">
+            <h3 class="install-panel-title">Build from source</h3>
             <div class="install-console-box">
               <pre class="console-code" tabindex="0" aria-label="Terminal install commands"><code id="terminal-commands">git clone <span class="tok-url">https://<wbr>github.com/<wbr>karawangdev/<wbr>wang.git</span>
 cd wang
@@ -581,15 +1078,29 @@ make install</code></pre>
               <button class="copy-btn" type="button" data-copy="#terminal-commands" data-copy-default="Copy" data-copy-name="Terminal install commands">Copy</button>
             </div>
           </section>
+
+          <section class="install-panel" id="panel-install-agent" role="tabpanel" aria-labelledby="tab-install-agent" data-panel="agent" tabindex="0">
+            <h3 class="install-panel-title">Agent prompt</h3>
+            <div class="install-console-box">
+              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.48:
+curl -fsSL <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/install.sh</span> | sh
+Read <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/llms.txt</span> first.
+Verify with: wangc --version &amp;&amp; wangc check --json</code></pre>
+              <button class="copy-btn" type="button" data-copy="#agent-prompt" data-copy-default="Copy" data-copy-name="Agent install prompt">Copy</button>
+            </div>
+          </section>
         </div>
 
         <div class="install-meta-row">
           <a class="btn-outline" href="https://github.com/karawangdev/wang">Source on GitHub</a>
           <div class="install-meta-links">
+            <a class="text-link" href="https://github.com/karawangdev/krwg">krwg</a>
+            <a class="text-link" href="https://github.com/karawangdev/krwg-tap">krwg-tap</a>
+            <a class="text-link" href="https://github.com/karawangdev/wang/blob/main/docs/support-matrix.md">Support Matrix</a>
             <a class="text-link" href="https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt">llms.txt</a>
             <a class="text-link" href="https://github.com/karawangdev/wang/blob/main/LICENSE">LICENSE</a>
           </div>
-          <p class="install-meta">Requires <code>cc</code> and <code>git</code>. <code>make install</code> writes <code>wangc</code> to <code>~/.local/bin</code>; override with <code>PREFIX=/your/bin</code>.</p>
+          <p class="install-meta">Requires <code>cc</code> and <code>git</code>. Installs <code>wangc</code> to <code>~/.local/bin</code>; override with <code>PREFIX=/your/bin</code>.</p>
         </div>
       </div>
     </section>
@@ -603,8 +1114,11 @@ make install</code></pre>
       <ul class="footer-links">
         <li><a href="https://github.com/karawangdev/wang/blob/main/LICENSE">LICENSE</a></li>
         <li><a href="https://github.com/karawangdev/wang">GitHub</a></li>
+        <li><a href="https://github.com/karawangdev/krwg">krwg</a></li>
+        <li><a href="https://github.com/karawangdev/krwg-tap">krwg-tap</a></li>
         <li><a href="https://github.com/karawangdev/kara">Kara</a></li>
         <li><a href="https://github.com/karawangdev/numbawang">NumbaWang</a></li>
+        <li><a href="https://github.com/karawangdev/wang/blob/main/docs/support-matrix.md">Matrix</a></li>
         <li><a href="https://raw.githubusercontent.com/karawangdev/wang/main/llms.txt">llms.txt</a></li>
       </ul>
     </div>
@@ -667,6 +1181,300 @@ make install</code></pre>
       }
     ]
   }
+  </script>
+  <script type="application/json" id="pkg-data">
+  {
+  "packages": [
+    {
+      "name": "mdlp",
+      "version": "0.4.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/mdlp",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Fast 51KB multi-platform media downloader (YouTube, TikTok, X, IG, HLS)"
+    },
+    {
+      "name": "numbawang",
+      "version": "0.0.5",
+      "author": "madnaen",
+      "repo": "https://github.com/karawangdev/numbawang",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "NumbaWang (nw): ultra-light self-compiling AI coding harness in pure Wang"
+    },
+    {
+      "name": "semu",
+      "version": "0.3.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/semu",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Experimental PQ & anti-AI mirage crypto lab in pure Wang (SILUMAN, FATAMORGANA, CERMIN)"
+    },
+    {
+      "name": "wb64",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wb64",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB Base64 encoder CLI with --json"
+    },
+    {
+      "name": "wcat",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcat",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Streaming binary-safe cat"
+    },
+    {
+      "name": "wcount",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcount",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast wc -l line counter"
+    },
+    {
+      "name": "wcp",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcp",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast clonefile/streaming cp"
+    },
+    {
+      "name": "wcsv",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcsv",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "CSV & category aggregator with JSON output"
+    },
+    {
+      "name": "wdiff",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wdiff",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Line-by-line ANSI file diff"
+    },
+    {
+      "name": "wdu",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wdu",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Disk usage summary by extension"
+    },
+    {
+      "name": "wenv",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wenv",
+      "license": "MIT",
+      "category": "dev",
+      "desc": ".env vs .env.example CI linter"
+    },
+    {
+      "name": "wfind",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wfind",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast directory traversal"
+    },
+    {
+      "name": "wgpu",
+      "version": "0.1.0",
+      "author": "karawangdev",
+      "repo": "https://github.com/karawangdev/wgpu",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Ultra-light native GPU UI runtime (34 KB, SDL2) for Wang"
+    },
+    {
+      "name": "wgrep",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wgrep",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Blazing-fast NEON + mmap grep CLI (34KB)"
+    },
+    {
+      "name": "whex",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/whex",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "NUL-safe binary hex dump"
+    },
+    {
+      "name": "wjq",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wjq",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny JSON query CLI"
+    },
+    {
+      "name": "wlog",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wlog",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Nginx/Apache CLF & JSONL log analyzer (13ms/100k)"
+    },
+    {
+      "name": "wport",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wport",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB local TCP port checker CLI with --json"
+    },
+    {
+      "name": "wrepo",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wrepo",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 34KB repository summary & git status CLI with --json"
+    },
+    {
+      "name": "wstat",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wstat",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Text stats & word frequency CLI"
+    },
+    {
+      "name": "wsum",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wsum",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB file size & deterministic checksum CLI with --json"
+    },
+    {
+      "name": "wtail",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtail",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Backwards-seeking tail"
+    },
+    {
+      "name": "wtask",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtask",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny task runner (just/make)"
+    },
+    {
+      "name": "wterm",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wterm",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Ultra-light native GPU terminal emulator (53 KB, SDL2 + CoreText emoji)"
+    },
+    {
+      "name": "wtime",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtime",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB command timer & mini-benchmark CLI with --json"
+    },
+    {
+      "name": "wtodo",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtodo",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 34KB TODO/FIXME/HACK/XXX scanner CLI with --json"
+    },
+    {
+      "name": "wtree",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtree",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Visual directory tree viewer"
+    },
+    {
+      "name": "wuniq",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wuniq",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Order-preserving duplicate line filter"
+    },
+    {
+      "name": "wurl",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wurl",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB URL encoder CLI with --json"
+    },
+    {
+      "name": "wuuid",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wuuid",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB UUIDv4 generator CLI with --json"
+    },
+    {
+      "name": "wview",
+      "version": "0.1.0",
+      "author": "karawangdev",
+      "repo": "https://github.com/karawangdev/wview",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Ultra-light native WebView shell (68 KB) for KarawangDev desktop apps"
+    },
+    {
+      "name": "wwhich",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wwhich",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast PATH executable lookup"
+    }
+  ]
+}
   </script>
   <script src="site.js" defer></script>
 </body>

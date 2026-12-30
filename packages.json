@@ -1,0 +1,295 @@
+{
+  "registry": "https://github.com/karawangdev/krwg-tap",
+  "lang": "wg",
+  "count": 32,
+  "packages": [
+    {
+      "name": "mdlp",
+      "version": "0.4.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/mdlp",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Fast 51KB multi-platform media downloader (YouTube, TikTok, X, IG, HLS)"
+    },
+    {
+      "name": "numbawang",
+      "version": "0.0.5",
+      "author": "madnaen",
+      "repo": "https://github.com/karawangdev/numbawang",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "NumbaWang (nw): ultra-light self-compiling AI coding harness in pure Wang"
+    },
+    {
+      "name": "semu",
+      "version": "0.3.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/semu",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Experimental PQ & anti-AI mirage crypto lab in pure Wang (SILUMAN, FATAMORGANA, CERMIN)"
+    },
+    {
+      "name": "wb64",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wb64",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB Base64 encoder CLI with --json"
+    },
+    {
+      "name": "wcat",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcat",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Streaming binary-safe cat"
+    },
+    {
+      "name": "wcount",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcount",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast wc -l line counter"
+    },
+    {
+      "name": "wcp",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcp",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast clonefile/streaming cp"
+    },
+    {
+      "name": "wcsv",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wcsv",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "CSV & category aggregator with JSON output"
+    },
+    {
+      "name": "wdiff",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wdiff",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Line-by-line ANSI file diff"
+    },
+    {
+      "name": "wdu",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wdu",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Disk usage summary by extension"
+    },
+    {
+      "name": "wenv",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wenv",
+      "license": "MIT",
+      "category": "dev",
+      "desc": ".env vs .env.example CI linter"
+    },
+    {
+      "name": "wfind",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wfind",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast directory traversal"
+    },
+    {
+      "name": "wgpu",
+      "version": "0.1.0",
+      "author": "karawangdev",
+      "repo": "https://github.com/karawangdev/wgpu",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Ultra-light native GPU UI runtime (34 KB, SDL2) for Wang"
+    },
+    {
+      "name": "wgrep",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wgrep",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Blazing-fast NEON + mmap grep CLI (34KB)"
+    },
+    {
+      "name": "whex",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/whex",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "NUL-safe binary hex dump"
+    },
+    {
+      "name": "wjq",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wjq",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny JSON query CLI"
+    },
+    {
+      "name": "wlog",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wlog",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Nginx/Apache CLF & JSONL log analyzer (13ms/100k)"
+    },
+    {
+      "name": "wport",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wport",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB local TCP port checker CLI with --json"
+    },
+    {
+      "name": "wrepo",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wrepo",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 34KB repository summary & git status CLI with --json"
+    },
+    {
+      "name": "wstat",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wstat",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Text stats & word frequency CLI"
+    },
+    {
+      "name": "wsum",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wsum",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB file size & deterministic checksum CLI with --json"
+    },
+    {
+      "name": "wtail",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtail",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Backwards-seeking tail"
+    },
+    {
+      "name": "wtask",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtask",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny task runner (just/make)"
+    },
+    {
+      "name": "wterm",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wterm",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Ultra-light native GPU terminal emulator (53 KB, SDL2 + CoreText emoji)"
+    },
+    {
+      "name": "wtime",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtime",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB command timer & mini-benchmark CLI with --json"
+    },
+    {
+      "name": "wtodo",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtodo",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 34KB TODO/FIXME/HACK/XXX scanner CLI with --json"
+    },
+    {
+      "name": "wtree",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wtree",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Visual directory tree viewer"
+    },
+    {
+      "name": "wuniq",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wuniq",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Order-preserving duplicate line filter"
+    },
+    {
+      "name": "wurl",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wurl",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB URL encoder CLI with --json"
+    },
+    {
+      "name": "wuuid",
+      "version": "0.1.0",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wuuid",
+      "license": "MIT",
+      "category": "dev",
+      "desc": "Tiny 33KB UUIDv4 generator CLI with --json"
+    },
+    {
+      "name": "wview",
+      "version": "0.1.0",
+      "author": "karawangdev",
+      "repo": "https://github.com/karawangdev/wview",
+      "license": "MIT",
+      "category": "flagship",
+      "desc": "Ultra-light native WebView shell (68 KB) for KarawangDev desktop apps"
+    },
+    {
+      "name": "wwhich",
+      "version": "0.1.1",
+      "author": "madnaen",
+      "repo": "https://github.com/madnaen/wwhich",
+      "license": "MIT",
+      "category": "cli",
+      "desc": "Fast PATH executable lookup"
+    }
+  ]
+}

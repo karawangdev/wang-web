@@ -361,4 +361,51 @@
     var checkedInput = doc.querySelector('input[name="workload"]:checked');
     renderBench(checkedInput ? checkedInput.value : 'str_scan');
   }
+
+  var pkgGrid = doc.getElementById('pkg-grid');
+  var pkgSearch = doc.getElementById('pkg-search');
+  var pkgCount = doc.getElementById('pkg-count');
+  var pkgEmpty = doc.getElementById('pkg-empty');
+  var filterBtns = Array.prototype.slice.call(doc.querySelectorAll('[data-filter]'));
+
+  if (pkgGrid && filterBtns.length) {
+    var activeFilter = 'all';
+    var pkgRows = Array.prototype.slice.call(pkgGrid.querySelectorAll('.pkg-row'));
+
+    function applyPkgFilter() {
+      var q = pkgSearch ? pkgSearch.value.trim().toLowerCase() : '';
+      var shown = 0;
+      pkgRows.forEach(function (row) {
+        var cat = row.getAttribute('data-pkg-cat') || '';
+        var text = (row.textContent || '').toLowerCase();
+        var okCat = activeFilter === 'all' || cat === activeFilter;
+        var okQ = !q || text.indexOf(q) >= 0;
+        var vis = okCat && okQ;
+        row.hidden = !vis;
+        if (vis) shown += 1;
+      });
+      if (pkgCount) {
+        pkgCount.textContent = 'Showing ' + shown + ' of ' + pkgRows.length + ' pure-Wang packages.';
+      }
+      if (pkgEmpty) {
+        pkgEmpty.hidden = shown !== 0;
+      }
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeFilter = btn.getAttribute('data-filter') || 'all';
+        filterBtns.forEach(function (other) {
+          other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+        });
+        applyPkgFilter();
+      });
+    });
+
+    if (pkgSearch) {
+      pkgSearch.addEventListener('input', applyPkgFilter);
+    }
+
+    applyPkgFilter();
+  }
 })();
