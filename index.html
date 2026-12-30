@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wang (.wg): pure-Wang self-hosted language for small native binaries</title>
-  <meta name="description" content="Wang (.wg) v0.1.102 is a 100% pure-Wang self-hosted language from Karawang for CLI tools, utilities, and fast HTTP servers. Ships 17 pure-Wang stdlib modules (incl. UTF-8 JSON, HTTP keep-alive poll server, JWT, KV, DNS, TOML, dotenv, datetime, path), 39/39 examples on macOS/Linux/C (38/39 Windows), WASM/WASI (22/39), and opt-in SQLite3 + verified OpenSSL TLS 1.2/1.3 in wangc.">
+  <meta name="description" content="Wang (.wg) v0.1.110 is a 100% pure-Wang self-hosted language from Karawang for CLI tools, utilities, and fast HTTP servers. Ships 22 pure-Wang stdlib modules (incl. UTF-8 JSON, HTTP keep-alive &amp; batch poll, JWT, KV, DNS, TOML, dotenv, datetime, path, uuid, semver, template, log, markdown), 6/6 native/C targets at 39/39 (incl. Windows WSAPoll), zero-cc raw UDP DNS on ARM64, WASM/WASI (22/39), and opt-in SQLite3 + verified OpenSSL TLS 1.2/1.3 in wangc.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090E0C">
   <link rel="icon" href="assets/wang-icon.svg" type="image/svg+xml">
@@ -57,8 +57,8 @@
             <button class="copy-btn" type="button" data-copy="#hero-curl-cmd" data-copy-default="Copy" data-copy-name="curl install command">Copy</button>
           </div>
           <aside class="status-note" aria-label="Pre-1.0 status">
-            <p class="status-label">Status &middot; v0.1.102</p>
-            <p>Pre-1.0 slow SemVer. Ships <strong>17 pure-Wang <code>std/</code> modules</strong> (incl. UTF-8 JSON via <code>chr()</code>, <code>http_server</code> keep-alive <code>poll()</code>, <code>http_tls</code>, <code>jwt</code>, <code>kv</code>, <code>dns</code>, <code>toml</code>, <code>dotenv</code>, <code>datetime</code>, <code>path</code>). Sequential <code>GET /health</code> hits <strong><code>7,018 RPS</code></strong> (<code>32 KB</code> zero-cc) vs Node.js <code>5,768</code> &amp; Python <code>5,730</code>; 20-client keep-alive hits <strong><code>10,095 RPS</code></strong> (med <code>1.055 ms</code> vs Node <code>1.044 ms</code>). No borrow checker yet.</p>
+            <p class="status-label">Status &middot; v0.1.110</p>
+            <p>Pre-1.0 slow SemVer. Ships <strong>22 pure-Wang <code>std/</code> modules</strong> (incl. UTF-8 JSON, <code>http_server</code>, <code>http_tls</code>, <code>jwt</code>, <code>kv</code>, <code>dns</code>, <code>toml</code>, <code>dotenv</code>, <code>datetime</code>, <code>path</code>, <code>uuid</code>, <code>semver</code>, <code>template</code>, <code>log</code>, <code>markdown</code>) and <strong>6/6 native/C targets at <code>39/39</code></strong> (incl. Windows <code>WSAPoll</code> &amp; ARM64 zero-cc raw UDP DNS). Batch <code>net_poll_batch</code> hits <strong><code>10,815 RPS</code></strong> (<code>97.8%</code> of hand-written <code>clang -O3</code> <code>poll</code> batch <code>11,061 RPS</code>). No borrow checker yet.</p>
           </aside>
         </div>
 
@@ -68,7 +68,7 @@
             <img class="plate-icon" src="assets/wang-icon.svg" width="256" height="256" alt="">
             <div>
               <p class="plate-name">Wang <span class="plate-ext">.wg</span></p>
-              <p class="plate-origin">v0.1.102 &middot; KarawangDev</p>
+              <p class="plate-origin">v0.1.110 &middot; KarawangDev</p>
             </div>
           </div>
           <div class="plate-metrics">
@@ -223,7 +223,7 @@
               </div>
               <dl class="spec-list">
                 <div><dt>CI suite</dt><dd>PASS + live http_server (windows-latest)</dd></div>
-                <div><dt>Examples</dt><dd>38/39 (WSAPoll pending)</dd></div>
+                <div><dt>Examples</dt><dd>39/39 runnable (incl. live <code>WSAPoll</code>)</dd></div>
                 <div><dt>External tools</dt><dd>none</dd></div>
               </dl>
             </section>
@@ -298,7 +298,7 @@
 
         <div class="matrix-scroll" role="region" aria-label="Target coverage matrix" tabindex="0">
           <table class="matrix-table">
-            <caption>Verified Waves 9-24 target coverage at v0.1.102 (39 runnable examples; math_mod.wg is a library module).</caption>
+            <caption>Verified Waves 9-28 target coverage at v0.1.110 (39 portable examples + wapi_batch_server; math_mod.wg is a library module).</caption>
             <thead>
               <tr>
                 <th scope="col">Target</th>
@@ -308,14 +308,14 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">39/39</td><td>82/82 IR parity, <code>chr()</code>, UTF-8 JSON, <code>poll</code>, <code>wapi_poll_server</code> 32 KB (9,644 RPS)</td></tr>
+              <tr><td><code>macos-arm64</code></td><td>Raw Mach-O (zero-cc)</td><td class="num">39/39</td><td>82/82 IR parity, <code>chr()</code>, UTF-8 JSON, <code>poll</code>, zero-cc raw UDP DNS (<code>16 KB</code>), <code>wapi_poll_server</code> 32 KB</td></tr>
               <tr><td><code>c</code></td><td>ISO C99 (<code>cc -O2</code>)</td><td class="num">39/39</td><td>Full POSIX runtime + <code>fs_append</code> + <code>poll</code> + live UDP DNS</td></tr>
-              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">39/39</td><td>45/45 PASS (<code>ubuntu-latest</code>, run <code>5285485</code>), SSE2 7.60x, live <code>http_server</code>, <code>poll</code></td></tr>
-              <tr><td><code>linux-arm64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">39/39</td><td>10/10 + 39/39 PASS (<code>ubuntu-24.04-arm</code>, run <code>5285485</code>), <code>ppoll</code>, live <code>http_server</code></td></tr>
-              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">38/39</td><td>PASS (<code>windows-latest</code>, run <code>5285485</code>), 10-import <code>ws2_32.dll</code> (<code>WSAPoll</code> pending)</td></tr>
-              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">38/39</td><td>PASS (<code>windows-11-arm</code>, run <code>5285485</code>), 10-import <code>ws2_32.dll</code> (<code>WSAPoll</code> pending)</td></tr>
-              <tr><td><code>wasm</code></td><td>Raw <code>.wasm</code> (3/6/12 imports)</td><td class="num">22/39</td><td>Zero-syscall stdlib incl. <code>chr()</code>, UTF-8 JSON, <code>toml</code>, <code>dotenv</code>, <code>datetime</code>, <code>path</code>, <code>dns</code>, <code>jwt</code></td></tr>
-              <tr><td><code>wasi</code></td><td>Raw <code>.wasm</code> (<code>wasi_snapshot_preview1</code>)</td><td class="num">22/39</td><td>Live <code>node:wasi</code>: <code>json_utf8</code> 19 KB, <code>config</code> 12.5 KB, <code>util</code> 12.2 KB, <code>dns</code> 9.8 KB, <code>auth</code> 17.5 KB</td></tr>
+              <tr><td><code>linux-x86_64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">39/39</td><td>45/45 PASS (<code>ubuntu-latest</code>), SSE2 7.60x, live <code>http_server</code>, <code>poll</code></td></tr>
+              <tr><td><code>linux-arm64</code></td><td>Raw ELF64 (zero-cc)</td><td class="num">39/39</td><td>10/10 + 39/39 PASS (<code>ubuntu-24.04-arm</code>), <code>ppoll</code>, zero-cc raw UDP DNS (<code>15 KB</code>)</td></tr>
+              <tr><td><code>windows-x86_64</code></td><td>Raw PE32+ (zero-cc)</td><td class="num">39/39</td><td>PASS (<code>windows-latest</code>, run <code>52861682413</code>), 11-import <code>ws2_32.dll</code> incl. live <code>WSAPoll</code></td></tr>
+              <tr><td><code>windows-arm64</code></td><td>Raw PE32+ <code>0xAA64</code></td><td class="num">39/39</td><td>PASS (<code>windows-11-arm</code>, run <code>52861682413</code>), 11-import <code>ws2_32.dll</code> incl. live <code>WSAPoll</code></td></tr>
+              <tr><td><code>wasm</code></td><td>Raw <code>.wasm</code> (3/6/12 imports)</td><td class="num">22/39</td><td>Zero-syscall stdlib incl. <code>uuid</code>, <code>semver</code>, <code>template</code>, <code>log</code>, <code>markdown</code>, UTF-8 JSON, <code>dns</code>, <code>jwt</code></td></tr>
+              <tr><td><code>wasi</code></td><td>Raw <code>.wasm</code> (<code>wasi_snapshot_preview1</code>)</td><td class="num">22/39</td><td><code>template_log</code> 12 KB, <code>markdown</code> 12 KB, <code>uuid_semver</code> 12.2 KB, <code>json_utf8</code> 19 KB, <code>dns</code> 9.8 KB</td></tr>
             </tbody>
           </table>
         </div>
@@ -428,7 +428,7 @@
           <h3 id="method-title">CLI &amp; self-compile timings</h3>
           <div class="method-body">
             <p><strong>wcount (51.0 MB, 1M lines, v0.1.32):</strong> <code>wang_ir</code> zero-cc finished in <code>14.99 ms</code> (16.7 KB binary) and <code>wangc</code> in <code>16.27 ms</code> (50.4 KB), compared to system <code>wc -l</code> at <code>56.56 ms</code>. <strong>wgrep (46.5 MB, 280 hits):</strong> <code>5.09 ms</code> (~9.1 GB/s) vs <code>rg</code> at <code>12.07 ms</code>.</p>
-            <p class="method-meta"><strong>Verified v0.1.95-v0.1.102 apples-to-apples benchmarks (Apple Silicon):</strong> Sequential <code>GET /health</code> (500 reqs, <code>Connection: close</code>): C <code>clang -O3</code> <code>7,562 RPS</code> (<code>0.114 ms</code>), Wang <code>wang_ir</code> zero-cc <strong><code>7,018 RPS</code></strong> (<code>0.117 ms</code>, <code>32 KB</code>), Wang <code>wangc</code> <strong><code>6,869 RPS</code></strong> (<code>0.120 ms</code>, <code>50 KB</code>), Node.js v26 <code>5,768 RPS</code> (<code>0.173 ms</code>), Python 3.15 <code>5,730 RPS</code> (<code>0.173 ms</code>). 20-client concurrent keep-alive (1,000 reqs): Wang <code>poll</code> <code>wangc</code> <strong><code>10,095 RPS</code></strong> (med <code>1.055 ms</code>, p95 <code>3.171 ms</code>), Wang <code>wang_ir</code> <strong><code>9,644 RPS</code></strong> (<code>32 KB</code>), Node.js <code>14,006 RPS</code> (<code>1.044 ms</code>), Python <code>ThreadingHTTPServer</code> <code>12,516 RPS</code> (<code>1.206 ms</code>). JWT HS256 (200x sign+verify): Wang pure-Wang <strong><code>3.0 ms</code></strong> vs <code>node:crypto</code> OpenSSL <code>3.33 ms</code> and Python OpenSSL <code>0.97 ms</code>. SQLite3 (1k tx inserts + count): Wang <strong><code>1 ms</code></strong> vs Python <code>sqlite3</code> <code>2.30 ms</code>.</p>
+            <p class="method-meta"><strong>Verified v0.1.95-v0.1.109 apples-to-apples benchmarks (Apple Silicon):</strong> Sequential <code>GET /health</code> (500 reqs, <code>Connection: close</code>): C <code>clang -O3</code> <code>7,562 RPS</code> (<code>0.114 ms</code>), Wang <code>wang_ir</code> zero-cc <strong><code>7,018 RPS</code></strong> (<code>0.117 ms</code>, <code>32 KB</code>), Wang <code>wangc</code> <strong><code>6,869 RPS</code></strong> (<code>0.120 ms</code>, <code>50 KB</code>), Node.js v26 <code>5,768 RPS</code> (<code>0.173 ms</code>), Python 3.15 <code>5,730 RPS</code> (<code>0.173 ms</code>). 20-client keep-alive (1,000 reqs, <code>poll(2)</code> batch): C <code>clang -O3</code> <code>11,061 RPS</code> (<code>1.172 ms</code>), Wang <code>net_poll_batch</code> <strong><code>10,815 RPS</code></strong> (<code>1.182 ms</code>, <code>66 KB</code>), Wang <code>wang_ir</code> <strong><code>9,644 RPS</code></strong> (<code>32 KB</code>), Node.js v26 <code>kqueue</code> <code>16,024 RPS</code> (<code>0.836 ms</code>), Python <code>ThreadingHTTPServer</code> <code>12,516 RPS</code> (<code>1.206 ms</code>). JWT HS256 (200x sign+verify): Wang pure-Wang <strong><code>3.0 ms</code></strong> vs <code>node:crypto</code> OpenSSL <code>3.33 ms</code> and Python OpenSSL <code>0.97 ms</code>. SQLite3 (1k tx inserts + count): Wang <strong><code>1 ms</code></strong> vs Python <code>sqlite3</code> <code>2.30 ms</code>.</p>
           </div>
         </aside>
 
@@ -1084,7 +1084,7 @@ make install</code></pre>
           <section class="install-panel" id="panel-install-agent" role="tabpanel" aria-labelledby="tab-install-agent" data-panel="agent" tabindex="0">
             <h3 class="install-panel-title">Agent prompt</h3>
             <div class="install-console-box">
-              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.102:
+              <pre class="console-code" tabindex="0" aria-label="Agent install prompt"><code id="agent-prompt">Install Wang (.wg) v0.1.110:
 curl -fsSL <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/install.sh</span> | sh
 Read <span class="tok-url">https://<wbr>raw.githubusercontent.com/<wbr>karawangdev/wang/<wbr>main/llms.txt</span> first.
 Verify with: wangc --version &amp;&amp; wangc check --json</code></pre>
