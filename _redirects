@@ -1,0 +1,5 @@
+/llms.txt https://krwg.karawangdev.com/llms.txt 301
+/support-matrix.md https://krwg.karawangdev.com/support-matrix.md 301
+/playground https://krwg.karawangdev.com/playground 301
+/playground/* https://krwg.karawangdev.com/playground 301
+/* https://krwg.karawangdev.com/wang 301
